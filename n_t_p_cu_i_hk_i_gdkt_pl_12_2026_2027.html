@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập Cuối HK I – GDKT&PL 12 (2026–2027)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    .option-btn {
+      transition: all 0.15s ease;
+    }
+    .nav-dot {
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .nav-dot:hover {
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
+              GDKT&amp;PL 12 – Đề cương Cuối HK I
+            </h1>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+              2026–2027 · Cấu trúc 3–4–3
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Bài 1–6: Tăng trưởng, Hội nhập, Bảo hiểm, An sinh xã hội, Kế hoạch kinh doanh, TNXH doanh nghiệp
+          </p>
+        </div>
+
+        <!-- Tabs -->
+        <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start md:self-auto" aria-label="Phần thi">
+          <button id="tab-mc" type="button" class="tab-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition">
+            Phần 1: TN (50)
+          </button>
+          <button id="tab-tf" type="button" class="tab-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition">
+            Phần 2: Đúng/Sai (8)
+          </button>
+          <button id="tab-essay" type="button" class="tab-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition">
+            Phần 3: Bài 4
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-5">
+    <!-- Quiz Toolbar & Live Stats (shown for Part 1 & Part 2) -->
+    <section id="quiz-controls-panel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5 space-y-3.5">
+      <!-- Live Stats Row -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+          <div class="text-xs text-slate-500 font-medium">Tiến độ</div>
+          <div id="stat-progress" class="text-lg font-extrabold text-slate-900 mt-0.5">0 / 50</div>
+        </div>
+        <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-200/80">
+          <div class="text-xs text-emerald-700 font-medium">Trả lời đúng</div>
+          <div id="stat-correct" class="text-lg font-extrabold text-emerald-700 mt-0.5">0</div>
+        </div>
+        <div class="bg-rose-50 rounded-xl p-3 border border-rose-200/80">
+          <div class="text-xs text-rose-700 font-medium">Trả lời sai</div>
+          <div id="stat-wrong" class="text-lg font-extrabold text-rose-700 mt-0.5">0</div>
+        </div>
+        <div class="bg-indigo-50 rounded-xl p-3 border border-indigo-200/80">
+          <div id="stat-score-label" class="text-xs text-indigo-700 font-medium">Điểm (thang 10)</div>
+          <div id="stat-score" class="text-lg font-extrabold text-indigo-700 mt-0.5">0.00</div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+        <div id="progress-bar-fill" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Controls Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+        <!-- Grading Mode Switch -->
+        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+          <button id="mode-instant" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition">
+            Làm tới đâu chấm tới đó
+          </button>
+          <button id="mode-exam" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition">
+            Nộp bài mới chấm
+          </button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-shuffle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Xáo trộn câu &amp; đáp án
+          </button>
+          <button id="btn-restore-order" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+            Thứ tự gốc
+          </button>
+          <button id="btn-reset" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 transition">
+            Làm lại
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters & Submit Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-medium text-slate-500 mr-1">Lọc:</span>
+          <button id="filter-all" type="button" class="filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg border transition">
+            Tất cả
+          </button>
+          <button id="filter-unanswered" type="button" class="filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg border transition">
+            Chưa làm
+          </button>
+          <button id="filter-wrong" type="button" class="filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg border transition">
+            Chỉ xem câu sai
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-toggle-nav" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Bảng câu hỏi
+          </button>
+          <button id="btn-submit-exam" type="button" class="hidden px-4 py-1.5 text-xs sm:text-sm font-bold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+            Nộp bài &amp; Chấm điểm
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Question Navigator -->
+      <div id="question-nav-wrap" class="border-t border-slate-100 pt-3">
+        <div id="question-nav-grid" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Quiz Questions Container -->
+    <section id="quiz-container" class="space-y-4"></section>
+
+    <!-- Exam Mode Bottom Submit Banner -->
+    <div id="bottom-submit-bar" class="hidden mt-6 bg-white rounded-2xl border border-indigo-200 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+      <div class="text-sm text-slate-700">
+        Đã chọn xong? Nhấn nút bên cạnh để chấm toàn bộ phần hiện tại.
+      </div>
+      <button id="btn-submit-exam-bottom" type="button" class="w-full sm:w-auto px-5 py-2.5 text-sm font-bold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+        Nộp bài &amp; Chấm điểm
+      </button>
+    </div>
+
+    <!-- Part 3: Essay Study Guide Container -->
+    <section id="essay-container" class="hidden space-y-4"></section>
+  </main>
+
+  <!-- In-page Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
+      <h3 id="modal-title" class="text-base font-bold text-slate-900">Xác nhận</h3>
+      <p id="modal-message" class="text-sm text-slate-600 mt-1.5"></p>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button id="modal-cancel" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Hủy
+        </button>
+        <button id="modal-confirm" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-rose-600 text-white hover:bg-rose-700 transition">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"></div>
+
+  <script>
+    // =========================================================
+    // 1. DATA: PHẦN 1 - 50 CÂU TRẮC NGHIỆM 4 LỰA CHỌN
+    // =========================================================
+    const PASSAGE_V = {
+      title: 'ĐỌC THÔNG TIN VÀ TRẢ LỜI CÂU 47, 48',
+      text: 'Công ty V sản xuất đồ uống. Năm 2026, doanh nghiệp cải tiến dây chuyền giúp giảm hao phí nguyên liệu, duy trì việc làm và tăng quỹ đào tạo cho người lao động. V kê khai thuế đầy đủ, vận hành hệ thống xử lí nước thải theo yêu cầu và công bố thành phần sản phẩm rõ ràng. Khi phát hiện một lô bao bì có thể khiến khách hàng hiểu nhầm dù chưa có thiệt hại, công ty chủ động sửa nhãn trước khi bán. Cuối năm, V trích quỹ phúc lợi trao học bổng cho học sinh khó khăn tại địa phương. Ban lãnh đạo cho rằng từng việc làm phải được đánh giá theo bản chất, không dùng hoạt động tốt này để thay thế trách nhiệm khác.'
+    };
+
+    const PASSAGE_T = {
+      title: 'ĐỌC THÔNG TIN VÀ TRẢ LỜI CÂU 49, 50',
+      text: 'Doanh nghiệp T thi công một khu nhà ở và chịu áp lực tiến độ. Một quản lí cho phép một số lao động vào khu vực nguy cơ cao khi chưa đủ phương tiện bảo hộ theo yêu cầu. Cùng thời điểm, T vẫn nộp thuế đúng hạn, bảo đảm tiền lương và tài trợ kinh phí sửa chữa một trường học gần công trường. Khi bộ phận an toàn phát hiện sự việc, lãnh đạo dừng hạng mục, bổ sung bảo hộ, huấn luyện lại và rà soát quy trình của cả nhà thầu phụ. Doanh nghiệp công khai kết quả khắc phục với người lao động và chủ đầu tư, đồng thời điều chỉnh tiến độ để không tái diễn vi phạm.'
+    };
+
+    const MC_QUESTIONS = [
+      {
+        id: 1,
+        question: 'Trong đánh giá tiến bộ xã hội, hệ số Gini chủ yếu được sử dụng để phản ánh khía cạnh nào của phân phối thu nhập giữa các nhóm dân cư?',
+        options: [
+          'Quy mô tổng sản phẩm quốc nội',
+          'Mức tăng giá tiêu dùng',
+          'Mức độ bất bình đẳng thu nhập',
+          'Tốc độ tăng dân số tự nhiên'
+        ],
+        correctIndex: 2,
+        explanation: 'Hệ số Gini đo lường mức độ bất bình đẳng trong phân phối thu nhập giữa các nhóm dân cư.'
+      },
+      {
+        id: 2,
+        question: 'Một địa phương chuyển từ bán nông sản thô sang chế biến sâu, logistics và du lịch, đồng thời đào tạo lại lao động. Dữ kiện phản ánh rõ nhất điều gì?',
+        options: [
+          'Chuyển dịch cơ cấu gắn nâng chất lượng nguồn lực',
+          'Nông nghiệp chắc chắn giảm sản lượng',
+          'Tăng trưởng không liên quan cơ cấu kinh tế',
+          'Chỉ thay đổi giá bán của nông sản'
+        ],
+        correctIndex: 0,
+        explanation: 'Chuyển sang chế biến sâu, logistics, du lịch là chuyển dịch cơ cấu kinh tế; đào tạo lại lao động là nâng cao chất lượng nguồn nhân lực.'
+      },
+      {
+        id: 3,
+        question: 'Khi cần xác định mức sản lượng quốc nội bình quân cho một người trong một năm, phép tính phù hợp nhất là lấy chỉ tiêu nào chia cho dân số trung bình?',
+        options: [
+          'GDP chia dân số trung bình',
+          'GDP chia số người làm việc',
+          'GNI chia lực lượng lao động',
+          'GNI chia số doanh nghiệp'
+        ],
+        correctIndex: 0,
+        explanation: 'GDP bình quân đầu người = Tổng sản phẩm quốc nội (GDP) chia cho dân số trung bình trong năm.'
+      },
+      {
+        id: 4,
+        question: 'Chỉ tiêu nào sau đây phản ánh quy mô sản phẩm cuối cùng được sản xuất trên lãnh thổ một quốc gia trong một năm?',
+        options: [
+          'Tổng thu nhập quốc dân (GNI).',
+          'Chỉ số phát triển con người (HDI).',
+          'Tổng sản phẩm quốc nội (GDP).',
+          'Hệ số bất bình đẳng (Gini).'
+        ],
+        correctIndex: 2,
+        explanation: 'GDP (Tổng sản phẩm quốc nội) tính toàn bộ giá trị hàng hóa và dịch vụ cuối cùng sản xuất trên lãnh thổ một quốc gia trong một thời kì nhất định.'
+      },
+      {
+        id: 5,
+        question: 'Khi chuyển dịch cơ cấu hợp lí giúp khai thác tốt tiềm năng các ngành, vùng và tạo thêm việc làm, điều đó thể hiện chủ yếu vai trò nào?',
+        options: [
+          'Vai trò của tăng dân số.',
+          'Vai trò của phát triển kinh tế.',
+          'Vai trò của nhập khẩu.',
+          'Vai trò của lạm phát thấp.'
+        ],
+        correctIndex: 1,
+        explanation: 'Phát triển kinh tế gắn với chuyển dịch cơ cấu kinh tế hợp lí giúp khai thác tiềm năng, nâng cao hiệu quả và tạo việc làm.'
+      },
+      {
+        id: 6,
+        question: 'Dự án tạo sản lượng lớn nhưng vi phạm quy định môi trường và làm giảm chất lượng sống của cộng đồng. Nhận định nào phù hợp nhất với yêu cầu phát triển bền vững?',
+        options: [
+          'GDP tăng làm vi phạm môi trường không còn ý nghĩa.',
+          'Không thể lấy tăng trưởng để thay thế nghĩa vụ pháp luật.',
+          'Phát triển kinh tế không liên quan quyền môi trường.',
+          'Chỉ cần bồi thường là đủ phát triển bền vững.'
+        ],
+        correctIndex: 1,
+        explanation: 'Phát triển bền vững đòi hỏi kết hợp tăng trưởng kinh tế với tiến bộ xã hội và bảo vệ môi trường; không thể lấy tăng trưởng để thay thế nghĩa vụ pháp luật.'
+      },
+      {
+        id: 7,
+        question: 'Khoản thu nhập một công dân Việt Nam nhận được từ hoạt động lao động hợp pháp ở nước ngoài có liên quan trực tiếp hơn đến chỉ tiêu nào của Việt Nam?',
+        options: [
+          'Gini của Việt Nam',
+          'GDP của Việt Nam.',
+          'GNI của Việt Nam',
+          'HDI của Việt Nam'
+        ],
+        correctIndex: 2,
+        explanation: 'GNI (Tổng thu nhập quốc dân) tính theo quyền sở hữu/công dân của quốc gia, bao gồm cả thu nhập từ lao động ở nước ngoài chuyển về.'
+      },
+      {
+        id: 8,
+        question: 'Một tỉnh tăng thu ngân sách nhờ khai thác tài nguyên nhưng diện tích rừng giảm nhanh và chi phí phục hồi lớn. Lựa chọn nào phù hợp với phát triển bền vững?',
+        options: [
+          'Chỉ theo dõi tốc độ tăng GRDP',
+          'Tăng khai thác để bù chi phí phục hồi',
+          'Bỏ chi phí môi trường khỏi quyết định đầu tư',
+          'Giảm khai thác quá mức, đầu tư công nghệ sạch'
+        ],
+        correctIndex: 3,
+        explanation: 'Phát triển bền vững yêu cầu sử dụng hợp lí tài nguyên, giảm khai thác quá mức và đầu tư công nghệ sạch.'
+      },
+      {
+        id: 9,
+        question: 'HDI và GDP/người cùng được dùng khi đánh giá phát triển, nhưng không thể thay thế hoàn toàn cho nhau vì nguyên nhân nào sau đây?',
+        options: [
+          'HDI còn phản ánh sức khỏe và giáo dục',
+          'HDI chỉ phản ánh quy mô sản xuất',
+          'Hai chỉ tiêu đo đúng một nội dung',
+          'GDP/người không phản ánh bất kì sản lượng'
+        ],
+        correctIndex: 0,
+        explanation: 'HDI tổng hợp 3 chiều: sức khỏe (tuổi thọ), giáo dục và thu nhập, nên phản ánh toàn diện hơn so với chỉ dùng GDP/người.'
+      },
+      {
+        id: 10,
+        question: 'Khi chuyển dịch cơ cấu hợp lí giúp khai thác tốt tiềm năng các ngành, vùng và tạo thêm việc làm, điều đó thể hiện chủ yếu vai trò nào?',
+        options: [
+          'Vai trò của tăng dân số',
+          'Vai trò của phát triển kinh tế',
+          'Vai trò của nhập khẩu',
+          'Vai trò của lạm phát thấp'
+        ],
+        correctIndex: 1,
+        explanation: 'Câu này trùng nội dung với Câu 5 trong đề cương: thể hiện vai trò của phát triển kinh tế.'
+      },
+      {
+        id: 11,
+        question: 'Các bên dành cho nhau một số ưu đãi thuế quan đối với một số mặt hàng nhưng chưa xóa bỏ phần lớn hàng rào nội khối. Mức liên kết này là',
+        options: [
+          'khu vực mậu dịch tự do giữa các bên.',
+          'thỏa thuận thương mại ưu đãi giữa các bên.',
+          'liên minh thuế quan của các thành viên.',
+          'thị trường chung của các thành viên.'
+        ],
+        correctIndex: 1,
+        explanation: 'Thỏa thuận thương mại ưu đãi (PTA) là cấp độ thấp nhất, dành ưu đãi thuế quan cho một số mặt hàng nhất định.'
+      },
+      {
+        id: 12,
+        question: 'Các thành viên cắt giảm phần lớn hàng rào thương mại nội khối nhưng mỗi nước vẫn duy trì chính sách thương mại riêng với bên ngoài. Đây là',
+        options: [
+          'khu vực mậu dịch tự do giữa các thành viên.',
+          'liên minh thuế quan áp dụng thuế ngoài chung.',
+          'thị trường chung tự do yếu tố sản xuất.',
+          'liên minh kinh tế - tiền tệ phối hợp sâu.'
+        ],
+        correctIndex: 0,
+        explanation: 'Khu vực mậu dịch tự do (FTA) xóa bỏ phần lớn hàng rào nội khối nhưng mỗi thành viên giữ biểu thuế riêng với nước ngoài khối.'
+      },
+      {
+        id: 13,
+        question: 'Một khối kinh tế vừa tự do hóa thương mại nội khối, vừa áp dụng chính sách thuế quan chung với hàng hóa từ ngoài khối. Đây là',
+        options: [
+          'liên minh thuế quan giữa các thành viên.',
+          'khu vực mậu dịch tự do thông thường.',
+          'thỏa thuận thương mại ưu đãi ban đầu.',
+          'thị trường chung tự do vốn lao động.'
+        ],
+        correctIndex: 0,
+        explanation: 'Liên minh thuế quan = FTA + biểu thuế quan chung đối với các nước ngoài khối.'
+      },
+      {
+        id: 14,
+        question: 'Trong bối cảnh toàn cầu hóa, một quốc gia chủ động gắn nền kinh tế với các nền kinh tế khác, chia sẻ lợi ích và tuân thủ chuẩn mực chung. Quá trình này là',
+        options: [
+          'bảo hộ kinh tế trong phạm vi thị trường nội địa.',
+          'hội nhập kinh tế quốc tế giữa các nền kinh tế.',
+          'điều tiết kinh tế chỉ bằng công cụ hành chính.',
+          'thu hẹp quan hệ kinh tế với các quốc gia khác.'
+        ],
+        correctIndex: 1,
+        explanation: 'Định nghĩa của hội nhập kinh tế quốc tế.'
+      },
+      {
+        id: 15,
+        question: 'Việc Việt Nam tham gia Tổ chức Thương mại Thế giới (WTO) thể hiện cấp độ hội nhập nào sau đây?',
+        options: [
+          'Song phương.',
+          'Khu vực.',
+          'Liên tỉnh.',
+          'Toàn cầu.'
+        ],
+        correctIndex: 3,
+        explanation: 'WTO là tổ chức thương mại đa phương mang tính toàn cầu.'
+      },
+      {
+        id: 16,
+        question: 'Nhận định nào phân biệt đúng ba lớp khái niệm thường gặp trong Bài 2: phạm vi hội nhập, mức độ liên kết và hoạt động kinh tế đối ngoại?',
+        options: [
+          'Song phương là mức; FTA là hoạt động; xuất khẩu là phạm vi.',
+          'FTA là phạm vi; xuất khẩu là mức; WTO là hoạt động.',
+          'Xuất khẩu là phạm vi; WTO là mức; FTA là hoạt động.',
+          'Song phương là phạm vi; FTA là mức; xuất khẩu là hoạt động.'
+        ],
+        correctIndex: 3,
+        explanation: 'Song phương/khu vực/toàn cầu là phạm vi hội nhập; FTA là mức độ liên kết; xuất khẩu là hoạt động kinh tế đối ngoại.'
+      },
+      {
+        id: 17,
+        question: 'RCEP gồm nhiều nền kinh tế ở châu Á - Thái Bình Dương cùng tham gia một khuôn khổ thương mại tự do. Xét theo phạm vi, RCEP thuộc hội nhập',
+        options: [
+          'kinh tế song phương giữa đúng hai bên.',
+          'kinh tế toàn cầu trong mọi châu lục.',
+          'kinh tế khu vực giữa nhiều nền kinh tế.',
+          'kinh tế nội địa giữa các vùng sản xuất.'
+        ],
+        correctIndex: 2,
+        explanation: 'RCEP là Hiệp định Đối tác Kinh tế Toàn diện Khu vực (châu Á - Thái Bình Dương) → hội nhập kinh tế khu vực.'
+      },
+      {
+        id: 18,
+        question: 'Việc Việt Nam trở thành thành viên WTO và thực hiện các nguyên tắc thương mại đa phương chung là biểu hiện rõ nhất của hội nhập',
+        options: [
+          'kinh tế khu vực trong phạm vi ASEAN.',
+          'kinh tế song phương với một đối tác.',
+          'kinh tế nội địa giữa các doanh nghiệp.',
+          'kinh tế toàn cầu trong khuôn khổ WTO.'
+        ],
+        correctIndex: 3,
+        explanation: 'Tham gia WTO là biểu hiện tiêu biểu của hội nhập kinh tế toàn cầu.'
+      },
+      {
+        id: 19,
+        question: 'Doanh nghiệp Việt Nam kí hợp đồng xuất khẩu thủy sản sang Nhật Bản, hàng hóa được giao qua biên giới và thanh toán theo hợp đồng. Đây là',
+        options: [
+          'thương mại quốc tế thông qua xuất khẩu hàng hóa.',
+          'đầu tư quốc tế bằng việc góp vốn trực tiếp.',
+          'dịch vụ quốc tế thông qua du lịch nước ngoài.',
+          'liên kết khu vực bằng chính sách thuế quan.'
+        ],
+        correctIndex: 0,
+        explanation: 'Xuất khẩu thủy sản qua biên giới là hình thức thương mại quốc tế về hàng hóa.'
+      },
+      {
+        id: 20,
+        question: 'Khách Hàn Quốc chi tiêu tại Việt Nam và doanh nghiệp Nhật Bản góp vốn mở nhà máy đều tạo dòng ngoại tệ. Điểm khác nhau cơ bản là',
+        options: [
+          'cả hai đều là thương mại hàng hóa quốc tế.',
+          'một bên là dịch vụ quốc tế, một bên là đầu tư.',
+          'cả hai đều là đầu tư trực tiếp nước ngoài.',
+          'một bên là FTA, một bên là liên minh thuế.'
+        ],
+        correctIndex: 1,
+        explanation: 'Khách quốc tế chi tiêu du lịch thuộc dịch vụ thu ngoại tệ (dịch vụ quốc tế); góp vốn mở nhà máy là đầu tư trực tiếp nước ngoài (FDI).'
+      },
+      {
+        id: 21,
+        question: 'Trong đời sống kinh tế - xã hội, bản chất cơ bản của bảo hiểm được thể hiện rõ nhất ở hoạt động nào sau đây?',
+        options: [
+          'xóa bỏ hoàn toàn mọi rủi ro trong đời sống',
+          'chuyển giao và chia sẻ rủi ro theo cơ chế bảo hiểm',
+          'bảo đảm mọi người nhận lại toàn bộ phí đã đóng',
+          'thay thế trách nhiệm tự phòng ngừa của mỗi cá nhân'
+        ],
+        correctIndex: 1,
+        explanation: 'Bảo hiểm không xóa bỏ rủi ro mà hoạt động theo cơ chế chuyển giao và chia sẻ rủi ro giữa số đông người tham gia.'
+      },
+      {
+        id: 22,
+        question: 'Loại hình nào có chức năng thay thế hoặc bù đắp một phần thu nhập khi người tham gia gặp các biến cố thuộc phạm vi luật định?',
+        options: [
+          'bảo hiểm tài sản theo hợp đồng thương mại',
+          'bảo hiểm y tế trong chăm sóc sức khỏe',
+          'bảo hiểm xã hội do Nhà nước tổ chức',
+          'bảo hiểm trách nhiệm dân sự của chủ xe'
+        ],
+        correctIndex: 2,
+        explanation: 'Bảo hiểm xã hội có chức năng thay thế hoặc bù đắp một phần thu nhập khi giảm hoặc mất thu nhập do ốm đau, thai sản, tai nạn lao động, hết tuổi lao động, chết.'
+      },
+      {
+        id: 23,
+        question: 'Đối với người lao động và người sử dụng lao động thuộc diện pháp luật quy định, loại hình nào bắt buộc phải tham gia?',
+        options: [
+          'bảo hiểm xã hội bắt buộc theo luật định',
+          'bảo hiểm tài sản tự nguyện theo hợp đồng',
+          'bảo hiểm con người thương mại theo nhu cầu',
+          'bảo hiểm du lịch quốc tế theo thỏa thuận'
+        ],
+        correctIndex: 0,
+        explanation: 'Người lao động và người sử dụng lao động thuộc diện luật định phải tham gia bảo hiểm xã hội bắt buộc.'
+      },
+      {
+        id: 24,
+        question: 'Đặc điểm nào phản ánh đúng nhất tính linh hoạt của bảo hiểm xã hội tự nguyện đối với người tham gia theo quy định hiện hành?',
+        options: [
+          'được nhận lại toàn bộ số tiền sau mỗi năm đóng',
+          'được miễn hoàn toàn nghĩa vụ đóng vào quỹ bảo hiểm',
+          'được tự quyết mọi chế độ và mức hưởng bảo hiểm',
+          'được lựa chọn mức đóng và phương thức đóng phù hợp'
+        ],
+        correctIndex: 3,
+        explanation: 'Người tham gia BHXH tự nguyện được lựa chọn mức đóng và phương thức đóng (hằng tháng, 3 tháng, 6 tháng, 12 tháng...) phù hợp thu nhập.'
+      },
+      {
+        id: 25,
+        question: 'Bảo hiểm y tế do Nhà nước tổ chức hướng trực tiếp nhất tới việc thực hiện nội dung nào đối với người tham gia?',
+        options: [
+          'bồi thường thiệt hại tài sản do cháy nổ',
+          'chia sẻ chi phí khám bệnh và chữa bệnh',
+          'trợ cấp thu nhập khi người lao động thất nghiệp',
+          'chi trả trách nhiệm dân sự cho người thứ ba'
+        ],
+        correctIndex: 1,
+        explanation: 'Bảo hiểm y tế giúp người tham gia được chia sẻ, thanh toán một phần hoặc toàn bộ chi phí khám, chữa bệnh.'
+      },
+      {
+        id: 26,
+        question: 'Trong đời sống kinh tế - xã hội, bản chất cơ bản của bảo hiểm được thể hiện rõ nhất ở hoạt động nào sau đây?',
+        options: [
+          'Xóa bỏ hoàn toàn mọi rủi ro trong đời sống.',
+          'Chuyển giao và chia sẻ rủi ro theo cơ chế bảo hiểm.',
+          'Bảo đảm mọi người nhận lại toàn bộ phí đã đóng.',
+          'Thay thế trách nhiệm tự phòng ngừa của mỗi cá nhân.'
+        ],
+        correctIndex: 1,
+        explanation: 'Câu này trùng nội dung với Câu 21 trong đề cương: bản chất của bảo hiểm là chuyển giao và chia sẻ rủi ro.'
+      },
+      {
+        id: 27,
+        question: 'Loại hình bảo hiểm nào có chức năng thay thế hoặc bù đắp một phần thu nhập khi người tham gia đủ điều kiện nghỉ hưu?',
+        options: [
+          'Bảo hiểm xã hội.',
+          'Bảo hiểm y tế.',
+          'Bảo hiểm tài sản.',
+          'Bảo hiểm trách nhiệm dân sự.'
+        ],
+        correctIndex: 0,
+        explanation: 'Chế độ hưu trí là một chế độ cơ bản của Bảo hiểm xã hội.'
+      },
+      {
+        id: 28,
+        question: 'Trong hệ thống chính sách xã hội, an sinh xã hội được hiểu đúng nhất là hệ thống chính sách nhằm bảo vệ người dân trước rủi ro và',
+        options: [
+          'xóa bỏ hoàn toàn mọi chênh lệch về thu nhập trong xã hội.',
+          'giảm nghèo, hỗ trợ tự bảo vệ và bảo đảm ổn định, công bằng xã hội.',
+          'thay thế toàn bộ trách nhiệm tự bảo đảm cuộc sống của mỗi cá nhân.',
+          'chỉ trợ cấp tiền cho người nghèo khi xảy ra thiên tai lớn.'
+        ],
+        correctIndex: 1,
+        explanation: 'An sinh xã hội giúp phòng ngừa, hạn chế, khắc phục rủi ro, giảm nghèo, bảo đảm ổn định và công bằng xã hội.'
+      },
+      {
+        id: 29,
+        question: 'Nội dung nào sau đây thuộc nhóm chính sách hỗ trợ việc làm, thu nhập và giảm nghèo trong hệ thống an sinh xã hội?',
+        options: [
+          'Chi trả trợ cấp xã hội thường xuyên cho người khuyết tật nặng.',
+          'Hỗ trợ viện phí theo phạm vi quyền lợi bảo hiểm y tế.',
+          'Đào tạo nghề, tư vấn việc làm và hỗ trợ sinh kế cho người lao động.',
+          'Hỗ trợ khẩn cấp lương thực cho hộ gia đình sau thiên tai.'
+        ],
+        correctIndex: 2,
+        explanation: 'Đào tạo nghề, tư vấn việc làm, hỗ trợ sinh kế thuộc nhóm chính sách việc làm, thu nhập và giảm nghèo.'
+      },
+      {
+        id: 30,
+        question: 'Một chính sách có mục tiêu giúp người dân phòng ngừa và giảm thiểu rủi ro khi giảm hoặc mất thu nhập thuộc nhóm chính sách',
+        options: [
+          'về bảo hiểm trong hệ thống an sinh xã hội của Nhà nước.',
+          'bảo đảm dịch vụ xã hội cơ bản cho mọi nhóm dân cư.',
+          'trợ giúp xã hội khẩn cấp cho các hộ gặp biến cố.',
+          'hỗ trợ việc làm và giảm nghèo cho lao động thất nghiệp.'
+        ],
+        correctIndex: 0,
+        explanation: 'Nhóm chính sách về bảo hiểm có mục tiêu phòng ngừa và giảm thiểu rủi ro liên quan đến thu nhập, sức khỏe, việc làm và tuổi già.'
+      },
+      {
+        id: 31,
+        question: 'Một nhóm học sinh muốn mở gian hàng đồ tái chế và cần xác định trước mục tiêu, cách triển khai, nguồn lực và rủi ro. Tài liệu cần lập trước hết là',
+        options: [
+          'kế hoạch kinh doanh cho ý tưởng dự kiến',
+          'báo cáo kết quả kinh doanh đã thực hiện',
+          'hợp đồng mua bán với mọi khách hàng',
+          'biên bản kiểm kê toàn bộ tài sản'
+        ],
+        correctIndex: 0,
+        explanation: 'Trước khi triển khai hoạt động kinh doanh, chủ thể cần lập bản kế hoạch kinh doanh.'
+      },
+      {
+        id: 32,
+        question: 'Khi chủ thể kinh doanh lập trước mục tiêu, thị trường, nguồn lực, cách thực hiện và rủi ro có thể gặp, việc làm đó trực tiếp giúp chủ thể',
+        options: [
+          'xóa bỏ hoàn toàn biến động thị trường',
+          'được miễn mọi nghĩa vụ pháp lí',
+          'bảo đảm chắc chắn thu được lợi nhuận',
+          'chủ động định hướng và tổ chức kinh doanh'
+        ],
+        correctIndex: 3,
+        explanation: 'Lập kế hoạch kinh doanh giúp chủ thể chủ động định hướng, tổ chức thực hiện và ứng phó rủi ro (không thể xóa bỏ hoàn toàn biến động hay bảo đảm chắc chắn có lãi).'
+      },
+      {
+        id: 33,
+        question: 'Trong bản kế hoạch kinh doanh, nội dung mô tả nét mới, nhu cầu thị trường và cách tạo giá trị cho khách hàng thuộc phần nào sau đây?',
+        options: [
+          'bảng quyết toán sau hoạt động',
+          'hồ sơ đăng kí người lao động',
+          'ý tưởng kinh doanh của chủ thể',
+          'biên bản xử lí khiếu nại'
+        ],
+        correctIndex: 2,
+        explanation: 'Ý tưởng kinh doanh xác định sản phẩm/dịch vụ, nét mới, nhu cầu thị trường và giá trị mang lại cho khách hàng.'
+      },
+      {
+        id: 34,
+        question: 'Một cửa hàng đặt mục tiêu đạt 300 đơn hàng mỗi tháng sau sáu tháng hoạt động. Nội dung này thuộc thành phần nào của kế hoạch kinh doanh?',
+        options: [
+          'mục tiêu kinh doanh cần đạt',
+          'điều kiện về nhà cung cấp',
+          'phân tích rủi ro tiềm ẩn',
+          'kế hoạch bố trí nhân sự'
+        ],
+        correctIndex: 0,
+        explanation: 'Con số cụ thể (300 đơn/tháng sau 6 tháng) là mục tiêu kinh doanh cần đạt.'
+      },
+      {
+        id: 35,
+        question: 'Khi phân tích khách hàng, đối thủ, nguồn vốn, nhân sự và khả năng cung ứng trước khi mở cửa hàng, chủ thể đang thực hiện nội dung nào?',
+        options: [
+          'xây dựng báo cáo thuế định kì',
+          'đánh giá kết quả sau kinh doanh',
+          'phân tích điều kiện thực hiện ý tưởng',
+          'thanh lí toàn bộ hợp đồng'
+        ],
+        correctIndex: 2,
+        explanation: 'Xem xét thị trường, đối thủ, vốn, nhân sự, nguồn cung là bước phân tích các điều kiện thực hiện ý tưởng kinh doanh.'
+      },
+      {
+        id: 36,
+        question: 'Trong kế hoạch kinh doanh, chuỗi biện pháp và cách thức chủ yếu nhằm chinh phục thị trường, đạt mục tiêu đã xác định được gọi là',
+        options: [
+          'nguồn lực kinh doanh',
+          'cơ hội kinh doanh',
+          'kết quả kinh doanh',
+          'chiến lược kinh doanh'
+        ],
+        correctIndex: 3,
+        explanation: 'Chiến lược kinh doanh là hệ thống các biện pháp, cách thức chủ yếu để đạt mục tiêu kinh doanh.'
+      },
+      {
+        id: 37,
+        question: 'Một doanh nghiệp lập chính sách vừa bảo đảm hiệu quả kinh doanh, vừa tuân thủ pháp luật, đối xử công bằng và đóng góp cho cộng đồng. Khái niệm phù hợp nhất với tổng thể các việc làm đó là',
+        options: [
+          'hoạt động quảng bá thương hiệu của doanh nghiệp',
+          'trách nhiệm xã hội của doanh nghiệp',
+          'chiến lược mở rộng thị trường của doanh nghiệp',
+          'kế hoạch tài chính nội bộ của doanh nghiệp'
+        ],
+        correctIndex: 1,
+        explanation: 'Trách nhiệm xã hội của doanh nghiệp (CSR) bao gồm 4 hình thức: kinh tế, pháp lí, đạo đức và nhân văn.'
+      },
+      {
+        id: 38,
+        question: 'Phạm vi trách nhiệm xã hội của doanh nghiệp được hiểu đúng nhất khi bao gồm những trách nhiệm nào phát sinh trong quan hệ với xã hội và các bên liên quan?',
+        options: [
+          'chỉ các khoản tài trợ tự nguyện',
+          'chỉ các nghĩa vụ pháp luật bắt buộc',
+          'cả trách nhiệm bắt buộc và tự nguyện',
+          'chỉ trách nhiệm tạo doanh thu lợi nhuận'
+        ],
+        correctIndex: 2,
+        explanation: 'Trách nhiệm xã hội gồm cả phần bắt buộc (pháp lí, kinh tế cơ bản) và phần tự nguyện (đạo đức, nhân văn).'
+      },
+      {
+        id: 39,
+        question: 'Doanh nghiệp cải tiến quy trình để sử dụng hiệu quả nguồn lực, duy trì lợi nhuận và bảo đảm việc làm ổn định cho người lao động. Việc làm này thể hiện nổi bật',
+        options: [
+          'trách nhiệm kinh tế của doanh nghiệp',
+          'trách nhiệm nhân văn của doanh nghiệp',
+          'trách nhiệm pháp lí của doanh nghiệp',
+          'trách nhiệm quảng bá của doanh nghiệp'
+        ],
+        correctIndex: 0,
+        explanation: 'Sản xuất kinh doanh hiệu quả, tạo lợi nhuận và việc làm ổn định là biểu hiện của trách nhiệm kinh tế.'
+      },
+      {
+        id: 40,
+        question: 'Doanh nghiệp kê khai doanh thu trung thực, nộp thuế đúng hạn và thực hiện hồ sơ môi trường theo quy định. Các việc làm này trước hết thuộc',
+        options: [
+          'trách nhiệm nhân văn của doanh nghiệp',
+          'trách nhiệm kinh tế của doanh nghiệp',
+          'trách nhiệm đạo đức của doanh nghiệp',
+          'trách nhiệm pháp lí của doanh nghiệp'
+        ],
+        correctIndex: 3,
+        explanation: 'Nộp thuế, kê khai đúng và thực hiện thủ tục môi trường theo luật định là trách nhiệm pháp lí bắt buộc.'
+      },
+      {
+        id: 41,
+        question: 'Doanh nghiệp chủ động loại bỏ nguyên liệu có nguy cơ gây hại dù quy định hiện hành chưa cấm cụ thể và chấp nhận chi phí cao hơn. Hành vi này thể hiện',
+        options: [
+          'trách nhiệm kinh tế của doanh nghiệp',
+          'trách nhiệm đạo đức của doanh nghiệp',
+          'trách nhiệm nhân văn của doanh nghiệp',
+          'trách nhiệm pháp lí của doanh nghiệp'
+        ],
+        correctIndex: 1,
+        explanation: 'Làm điều đúng đắn, công bằng, tránh gây hại ngay cả khi pháp luật chưa bắt buộc thể hiện trách nhiệm đạo đức.'
+      },
+      {
+        id: 42,
+        question: 'Công ty tự nguyện trích quỹ để cấp học bổng cho học sinh khó khăn, không gắn khoản hỗ trợ này với nghĩa vụ bắt buộc nào. Hoạt động đó thuộc',
+        options: [
+          'trách nhiệm kinh tế của doanh nghiệp',
+          'trách nhiệm pháp lí của doanh nghiệp',
+          'trách nhiệm nhân văn của doanh nghiệp',
+          'trách nhiệm đạo đức của doanh nghiệp'
+        ],
+        correctIndex: 2,
+        explanation: 'Tự nguyện đóng góp cho cộng đồng, từ thiện, cấp học bổng thuộc trách nhiệm nhân văn.'
+      },
+      {
+        id: 43,
+        question: 'Nội dung nào sau đây thể hiện trực tiếp trách nhiệm kinh tế của doanh nghiệp đối với người lao động trong quá trình tổ chức sản xuất, kinh doanh?',
+        options: [
+          'bảo đảm việc làm và thu nhập phù hợp',
+          'nộp đầy đủ thuế theo quy định',
+          'tài trợ chương trình cứu trợ thiên tai',
+          'thực hiện thủ tục môi trường bắt buộc'
+        ],
+        correctIndex: 0,
+        explanation: 'Bảo đảm việc làm và thu nhập phù hợp là trách nhiệm kinh tế trực tiếp với người lao động.'
+      },
+      {
+        id: 44,
+        question: 'Nội dung nào sau đây thể hiện rõ nhất trách nhiệm pháp lí của doanh nghiệp trong quan hệ với người tiêu dùng và hoạt động kinh doanh?',
+        options: [
+          'tặng quà tự nguyện cho khách hàng khó khăn',
+          'mở thêm khóa đào tạo nghề miễn phí',
+          'tổ chức hoạt động cộng đồng tại địa phương',
+          'tuân thủ quy định bảo vệ người tiêu dùng'
+        ],
+        correctIndex: 3,
+        explanation: 'Tuân thủ các quy định pháp luật về bảo vệ quyền lợi người tiêu dùng thuộc trách nhiệm pháp lí.'
+      },
+      {
+        id: 45,
+        question: 'Một doanh nghiệp từ chối quảng cáo gây hiểu lầm dù cách quảng cáo đó có thể làm doanh số tăng nhanh. Việc làm này nổi bật ở yêu cầu',
+        options: [
+          'mở rộng thị phần bằng mọi cách',
+          'trung thực và tránh gây hại',
+          'tài trợ nhiều hơn cho cộng đồng',
+          'giảm toàn bộ chi phí nhân sự'
+        ],
+        correctIndex: 1,
+        explanation: 'Từ chối quảng cáo gây hiểu lầm thể hiện chuẩn mực đạo đức kinh doanh: trung thực và tránh gây hại cho người tiêu dùng.'
+      },
+      {
+        id: 46,
+        question: 'Sau thiên tai, công ty tự nguyện hỗ trợ nhu yếu phẩm và kinh phí cho người dân bị thiệt hại, ngoài các nghĩa vụ bắt buộc. Đây là biểu hiện điển hình của',
+        options: [
+          'trách nhiệm kinh tế của doanh nghiệp',
+          'trách nhiệm pháp lí của doanh nghiệp',
+          'trách nhiệm đạo đức của doanh nghiệp',
+          'trách nhiệm nhân văn của doanh nghiệp'
+        ],
+        correctIndex: 3,
+        explanation: 'Hỗ trợ cộng đồng, cứu trợ thiên tai tự nguyện là biểu hiện điển hình của trách nhiệm nhân văn.'
+      },
+      {
+        id: 47,
+        passage: PASSAGE_V,
+        question: 'Từ thông tin về Công ty V, việc chủ động sửa nhãn trước khi bán dù chưa có thiệt hại thể hiện nổi bật trách nhiệm nào đối với người tiêu dùng?',
+        options: [
+          'trách nhiệm nhân văn vì hỗ trợ cộng đồng',
+          'trách nhiệm đạo đức vì chủ động tránh gây hiểu nhầm',
+          'trách nhiệm kinh tế vì chắc chắn tăng doanh thu',
+          'trách nhiệm pháp lí vì mọi sửa nhãn đều bắt buộc'
+        ],
+        correctIndex: 1,
+        explanation: 'Chủ động sửa bao bì để tránh khách hàng hiểu nhầm dù chưa phát sinh thiệt hại là biểu hiện của trách nhiệm đạo đức.'
+      },
+      {
+        id: 48,
+        passage: PASSAGE_V,
+        question: 'Nếu V dùng khoản học bổng để cho rằng doanh nghiệp có thể bỏ qua nghĩa vụ xử lí nước thải, đánh giá nào sau đây là phù hợp nhất?',
+        options: [
+          'hợp lí vì nhân văn cao hơn pháp lí',
+          'hợp lí nếu học bổng có giá trị lớn',
+          'sai vì nghĩa vụ pháp lí không được bù trừ',
+          'sai vì doanh nghiệp không được tài trợ học bổng'
+        ],
+        correctIndex: 2,
+        explanation: 'Nghĩa vụ pháp lí là bắt buộc, không thể dùng hoạt động từ thiện/nhân văn để bù trừ hoặc thay thế.'
+      },
+      {
+        id: 49,
+        passage: PASSAGE_T,
+        question: 'Chi tiết nào trong thông tin cho thấy T có hoạt động thuộc trách nhiệm nhân văn nhưng vẫn tồn tại vấn đề pháp lí cần xử lí riêng?',
+        options: [
+          'bảo đảm tiền lương và tiến độ công trình',
+          'tài trợ trường học trong khi thiếu bảo hộ bắt buộc',
+          'nộp thuế và tổ chức huấn luyện lại',
+          'công khai khắc phục với chủ đầu tư'
+        ],
+        correctIndex: 1,
+        explanation: 'Tài trợ sửa trường học thuộc trách nhiệm nhân văn; để lao động vào khu vực nguy cơ cao khi thiếu bảo hộ bắt buộc là vi phạm pháp lí về an toàn lao động.'
+      },
+      {
+        id: 50,
+        passage: PASSAGE_T,
+        question: 'Sau khi phát hiện thiếu bảo hộ, phương án xử lí nào của T thể hiện rõ nhất việc chuyển từ khắc phục sự cố sang quản trị trách nhiệm xã hội bền vững?',
+        options: [
+          'chỉ tăng mức tài trợ cho trường học',
+          'chỉ xin lỗi người lao động bị ảnh hưởng',
+          'dừng nguy cơ, huấn luyện và sửa quy trình toàn chuỗi',
+          'tiếp tục thi công rồi bổ sung thiết bị sau.'
+        ],
+        correctIndex: 2,
+        explanation: 'Dừng hạng mục nguy hiểm, bổ sung bảo hộ, huấn luyện lại, rà soát quy trình cả nhà thầu phụ và điều chỉnh tiến độ giúp ngăn tái diễn bền vững.'
+      }
+    ];
+
+    // =========================================================
+    // 2. DATA: PHẦN 2 - 8 CÂU TRẮC NGHIỆM ĐÚNG / SAI (32 Ý)
+    // =========================================================
+    const TF_QUESTIONS = [
+      {
+        id: 1,
+        passage: 'Quốc gia A có GDP/người 7.200 USD, HDI 0,790, hệ số Gini 0,31 và tỉ lệ nghèo đa chiều 5%. Quốc gia B có GDP/người 7.600 USD, HDI 0,710, hệ số Gini 0,47 và tỉ lệ nghèo đa chiều 13%. Trong hai năm gần đây, GDP của cả A và B đều tăng. A đồng thời mở rộng y tế cơ sở và giáo dục nghề nghiệp, còn B có tốc độ tăng GDP cao hơn nhưng chênh lệch thu nhập giữa các nhóm dân cư tiếp tục nới rộng. Dữ liệu không cho phép kết luận toàn diện về mọi mặt của hai nền kinh tế, nhưng đủ để cho thấy chỉ tiêu bình quân, phát triển con người, nghèo đa chiều và bất bình đẳng phản ánh các khía cạnh khác nhau. Khi so sánh chất lượng phát triển phải kết hợp nhiều chỉ tiêu và tránh suy luận rằng GDP/người cao hơn luôn đồng nghĩa phát triển toàn diện hơn. Hai nước còn khác nhau về cơ cấu ngành và chất lượng môi trường, nhưng tình huống không cung cấp đủ dữ liệu để so sánh chắc chắn hai mặt đó.',
+        items: [
+          {
+            key: 'a',
+            text: 'GDP/người của B cao hơn A đủ để khẳng định B có chất lượng phát triển cao hơn A trên mọi phương diện.',
+            answer: false,
+            explanation: 'Sai. GDP/người cao hơn không đồng nghĩa phát triển toàn diện hơn (B có HDI thấp hơn, Gini và nghèo đa chiều cao hơn A).'
+          },
+          {
+            key: 'b',
+            text: 'Hệ số Gini của B cao hơn A cho thấy mức bất bình đẳng thu nhập của B lớn hơn A.',
+            answer: true,
+            explanation: 'Đúng. Gini của B (0,47) > A (0,31), phản ánh bất bình đẳng thu nhập cao hơn.'
+          },
+          {
+            key: 'c',
+            text: 'HDI của A cao hơn B phản ánh A có kết quả tổng hợp tốt hơn ở các chiều sức khỏe, giáo dục và thu nhập.',
+            answer: true,
+            explanation: 'Đúng. HDI (0,790 > 0,710) là chỉ số tổng hợp của 3 chiều: sức khỏe, giáo dục và thu nhập.'
+          },
+          {
+            key: 'd',
+            text: 'Từ dữ kiện đã cho có thể kết luận mọi người dân A đều có thu nhập cao hơn mọi người dân B.',
+            answer: false,
+            explanation: 'Sai. Không thể dùng chỉ tiêu bình quân để kết luận thu nhập của từng cá nhân (hơn nữa GDP/người của A còn thấp hơn B).'
+          }
+        ]
+      },
+      {
+        id: 2,
+        passage: 'Tỉnh P duy trì tốc độ tăng GRDP cao nhờ mở rộng công nghiệp chế biến và khai thác tài nguyên. Sau hai năm, số việc làm tăng nhưng chất lượng không khí giảm, một số nguồn nước bị ô nhiễm và diện tích rừng tự nhiên thu hẹp. Hệ số Gini của tỉnh cũng tăng, trong khi đầu tư cho y tế, giáo dục vùng khó khăn chưa theo kịp tốc độ mở rộng sản xuất. Tỉnh sau đó điều chỉnh kế hoạch: yêu cầu dự án mới sử dụng công nghệ tiết kiệm năng lượng, phục hồi khu vực sinh thái bị suy giảm, tăng đào tạo lao động và ưu tiên giao thông công cộng. Doanh nghiệp được khuyến khích nâng năng suất bằng đổi mới công nghệ thay vì chỉ tăng khai thác tài nguyên. Mục tiêu là duy trì động lực kinh tế nhưng giảm chi phí xã hội và môi trường trong dài hạn. Ngân sách tăng không được xem là lí do trì hoãn xử lí ô nhiễm, vì chi phí môi trường có thể làm giảm chất lượng sống và làm tăng chi phí xã hội.',
+        items: [
+          {
+            key: 'a',
+            text: 'Tốc độ tăng GRDP cao trong hai năm đủ để khẳng định tỉnh P đã phát triển bền vững.',
+            answer: false,
+            explanation: 'Sai. GRDP tăng nhưng môi trường ô nhiễm, rừng thu hẹp và Gini tăng nên chưa phải phát triển bền vững.'
+          },
+          {
+            key: 'b',
+            text: 'Tăng việc làm là tín hiệu tích cực nhưng không tự động bù đắp mọi tác động tiêu cực về môi trường và bất bình đẳng.',
+            answer: true,
+            explanation: 'Đúng. Cần giải quyết đồng bộ cả kinh tế, xã hội và môi trường.'
+          },
+          {
+            key: 'c',
+            text: 'Đầu tư công nghệ tiết kiệm năng lượng và phục hồi sinh thái phù hợp với định hướng nâng chất lượng tăng trưởng.',
+            answer: true,
+            explanation: 'Đúng. Đây là hướng đi giúp duy trì động lực kinh tế và giảm chi phí môi trường dài hạn.'
+          },
+          {
+            key: 'd',
+            text: 'Phát triển bền vững yêu cầu địa phương dừng toàn bộ hoạt động công nghiệp để bảo vệ môi trường.',
+            answer: false,
+            explanation: 'Sai. Phát triển bền vững là đổi mới công nghệ và sản xuất sạch, không phải dừng toàn bộ công nghiệp.'
+          }
+        ]
+      },
+      {
+        id: 3,
+        passage: 'Chín tháng năm 2026, vốn FDI thực hiện tại Việt Nam đạt khoảng 21,07 tỉ USD, tăng 12,1% so với cùng kỳ năm trước. Công nghiệp chế biến, chế tạo đạt khoảng 17,40 tỉ USD, chiếm 82,6% tổng vốn FDI thực hiện. Nhiều địa phương muốn thu hút dự án có công nghệ cao và yêu cầu doanh nghiệp FDI tăng liên kết với nhà cung cấp trong nước. Tuy nhiên, một tỉnh chỉ chú trọng số lượng dự án, trong khi doanh nghiệp nội địa còn yếu về quản trị, tiêu chuẩn và nhân lực kĩ thuật. Chuyên gia cho rằng vốn FDI lớn chưa tự động tạo chuyển giao công nghệ; hiệu ứng lan tỏa phụ thuộc chất lượng dự án, liên kết sản xuất và năng lực hấp thụ của doanh nghiệp trong nước.',
+        items: [
+          {
+            key: 'a',
+            text: 'Công nghiệp chế biến, chế tạo chiếm hơn bốn phần năm tổng vốn FDI thực hiện trong thông tin.',
+            answer: true,
+            explanation: 'Đúng. 4/5 = 80%, trong khi tỉ trọng thực tế là 82,6% > 80%.'
+          },
+          {
+            key: 'b',
+            text: 'Tỉ trọng vốn FDI vào công nghiệp chế biến, chế tạo đạt 82,6% cho thấy đây là lĩnh vực thu hút vốn đầu tư chủ yếu.',
+            answer: true,
+            explanation: 'Đúng. Chiếm tới 82,6% tổng vốn FDI thực hiện.'
+          },
+          {
+            key: 'c',
+            text: 'FDI tăng 12,1% đủ để khẳng định công nghệ chắc chắn lan tỏa mạnh sang mọi doanh nghiệp trong nước.',
+            answer: false,
+            explanation: 'Sai. Vốn FDI lớn chưa tự động tạo chuyển giao công nghệ; còn phụ thuộc chất lượng dự án và năng lực hấp thụ nội địa.'
+          },
+          {
+            key: 'd',
+            text: 'Phát triển nhà cung cấp nội địa và đào tạo nhân lực có thể giúp tăng lợi ích chất lượng từ dòng FDI.',
+            answer: true,
+            explanation: 'Đúng. Nâng năng lực hấp thụ và liên kết sản xuất giúp tăng hiệu ứng lan tỏa của FDI.'
+          }
+        ]
+      },
+      {
+        id: 4,
+        passage: 'Nghị quyết 59-NQ/TW ngày 24/01/2025 về hội nhập quốc tế trong tình hình mới nhấn mạnh nâng tầm hội nhập, tăng nội lực, nâng cao hiệu quả thực thi cam kết và gắn hội nhập với lợi ích quốc gia - dân tộc. Năm 2026, một ngành hàng của Việt Nam xuất khẩu 60% sang thị trường A, 25% sang thị trường B và 15% sang các thị trường khác. Khi A bất ngờ tăng yêu cầu kĩ thuật, doanh nghiệp bị giảm đơn hàng. Hiệp hội ngành hàng đề xuất mở rộng thị trường B và các thị trường mới, đầu tư tiêu chuẩn sản phẩm, phát triển nguồn nguyên liệu trong nước và nâng năng lực dự báo. Mục tiêu là tiếp tục hội nhập nhưng giảm phụ thuộc quá mức vào một thị trường và tăng khả năng chống chịu.',
+        items: [
+          {
+            key: 'a',
+            text: 'Thị trường A chiếm tỉ trọng xuất khẩu lớn nhất của ngành hàng trong tình huống.',
+            answer: true,
+            explanation: 'Đúng. Thị trường A chiếm 60%, cao hơn thị trường B (25%) và các thị trường khác (15%).'
+          },
+          {
+            key: 'b',
+            text: 'Nếu đơn hàng từ A giảm một nửa và các thị trường khác không đổi, tổng xuất khẩu của ngành có thể giảm khoảng 30%.',
+            answer: true,
+            explanation: 'Đúng. Giảm một nửa của 60% tương ứng giảm 30% tổng xuất khẩu.'
+          },
+          {
+            key: 'c',
+            text: 'Đa dạng hóa thị trường trái với yêu cầu xây dựng nền kinh tế độc lập, tự chủ trong hội nhập.',
+            answer: false,
+            explanation: 'Sai. Đa dạng hóa thị trường giúp giảm phụ thuộc vào một thị trường, góp phần tăng tính độc lập, tự chủ.'
+          },
+          {
+            key: 'd',
+            text: 'Nâng tiêu chuẩn sản phẩm và phát triển nguồn nguyên liệu trong nước phù hợp với tinh thần tăng nội lực khi hội nhập.',
+            answer: true,
+            explanation: 'Đúng. Phù hợp với định hướng tăng nội lực và nâng khả năng chống chịu khi hội nhập.'
+          }
+        ]
+      },
+      {
+        id: 5,
+        passage: 'Năm 2026, chuẩn nghèo đa chiều giai đoạn 2022-2025 tiếp tục được sử dụng đến hết ngày 31/12/2026 để đo lường thiếu hụt về thu nhập và khả năng tiếp cận các dịch vụ xã hội cơ bản, đồng thời làm căn cứ xác định đối tượng thực hiện chính sách giảm nghèo và an sinh. Hộ A có thu nhập thấp nhưng tiếp cận khá đầy đủ giáo dục, y tế và nước sạch; hộ B có thu nhập cao hơn nhưng thiếu nhà ở an toàn và gặp khó khăn trong tiếp cận một số dịch vụ thiết yếu. Cán bộ thống kê cho biết không thể chỉ dựa vào một dấu hiệu riêng lẻ để kết luận mức độ nghèo đa chiều của từng hộ, mà phải đối chiếu đủ tiêu chí theo chuẩn đang áp dụng. Việc xác định hộ nghèo, hộ cận nghèo vì thế phải dựa vào đầy đủ ngưỡng và chỉ số thiếu hụt theo chuẩn đang có hiệu lực. Một cải thiện ở một chiều có thể làm giảm mức thiếu hụt nhưng không tự động xóa các thiếu hụt khác, nên kết luận phải nằm trong giới hạn thông tin được cung cấp.',
+        items: [
+          {
+            key: 'a',
+            text: 'Năm 2026 vẫn tiếp tục sử dụng chuẩn nghèo đa chiều giai đoạn trước theo quy định chuyển tiếp.',
+            answer: true,
+            explanation: 'Đúng. Chuẩn nghèo đa chiều 2022–2025 tiếp tục áp dụng đến hết 31/12/2026.'
+          },
+          {
+            key: 'b',
+            text: 'Chuẩn nghèo đa chiều chỉ đo thu nhập, không xem khả năng tiếp cận dịch vụ xã hội cơ bản.',
+            answer: false,
+            explanation: 'Sai. Chuẩn nghèo đa chiều đo cả thu nhập lẫn mức độ thiếu hụt dịch vụ xã hội cơ bản.'
+          },
+          {
+            key: 'c',
+            text: 'Từ dữ kiện mô tả chưa đủ để kết luận chính xác hộ A hay B thuộc hộ nghèo nếu chưa đối chiếu đủ tiêu chí.',
+            answer: true,
+            explanation: 'Đúng. Phải đối chiếu đầy đủ ngưỡng và chỉ số thiếu hụt theo chuẩn đang có hiệu lực.'
+          },
+          {
+            key: 'd',
+            text: 'Hộ có thu nhập cao hơn hộ khác thì chắc chắn không thể có bất kỳ thiếu hụt đa chiều nào.',
+            answer: false,
+            explanation: 'Sai. Ví dụ hộ B thu nhập cao hơn nhưng vẫn thiếu nhà ở an toàn và khó tiếp cận dịch vụ thiết yếu.'
+          }
+        ]
+      },
+      {
+        id: 6,
+        passage: 'Ông P 76 tuổi là công dân Việt Nam, không hưởng lương hưu hoặc trợ cấp bảo hiểm xã hội hằng tháng và đã gửi văn bản đề nghị hưởng trợ cấp hưu trí xã hội. Bà Q 72 tuổi cũng không hưởng lương hưu, thuộc hộ cận nghèo và có văn bản đề nghị. Cán bộ tiếp nhận giải thích rằng chính sách trợ cấp hưu trí xã hội không phải lương hưu từ quá trình đóng bảo hiểm xã hội; độ tuổi và điều kiện được xác định theo pháp luật. Cán bộ cũng nhấn mạnh trợ cấp hưu trí xã hội nhằm tạo một tầng bảo đảm thu nhập cho người cao tuổi đủ điều kiện, không đòi hỏi phải có đủ số năm đóng như lương hưu bảo hiểm xã hội. Vì vậy, tuổi, tình trạng hưởng lương hưu và văn bản đề nghị đều là dữ kiện có chức năng. Việc xét hưởng phải dựa trên điều kiện pháp luật tại thời điểm giải quyết hồ sơ.',
+        items: [
+          {
+            key: 'a',
+            text: 'Trợ cấp xã hội và bảo hiểm xã hội đều thuộc hệ thống chính sách an sinh xã hội nhằm bảo đảm thu nhập và ổn định đời sống cho người dân.',
+            answer: true,
+            explanation: 'Đúng. Cả hai đều nằm trong hệ thống an sinh xã hội của Nhà nước.'
+          },
+          {
+            key: 'b',
+            text: 'Trợ cấp hưu trí xã hội và lương hưu từ bảo hiểm xã hội là hai cơ chế hoàn toàn đồng nhất.',
+            answer: false,
+            explanation: 'Sai. Trợ cấp hưu trí xã hội không dựa trên số năm đóng BHXH như lương hưu.'
+          },
+          {
+            key: 'c',
+            text: 'Ông P có thể được xem xét hưởng trợ cấp hưu trí xã hội nếu đáp ứng đầy đủ các điều kiện luật định nêu trong tình huống.',
+            answer: true,
+            explanation: 'Đúng. Ông P đã đủ 75 tuổi trở lên (76 tuổi), không hưởng lương hưu/trợ cấp BHXH hằng tháng và có văn bản đề nghị.'
+          },
+          {
+            key: 'd',
+            text: 'Bà Q chắc chắn bị loại vì người dưới 75 tuổi không có bất kỳ ngoại lệ nào.',
+            answer: false,
+            explanation: 'Sai. Công dân từ đủ 70 đến dưới 75 tuổi thuộc hộ nghèo, hộ cận nghèo vẫn thuộc diện được xem xét hưởng theo quy định.'
+          }
+        ]
+      },
+      {
+        id: 7,
+        passage: 'Công ty E hoạt động trong lĩnh vực sản xuất vật liệu xây dựng. Bên cạnh việc kê khai thuế đầy đủ và trả lương đúng hạn cho người lao động, công ty đầu tư hệ thống lọc bụi, xử lí khí thải đạt chuẩn và tổ chức trao quà Tết cho các hộ nghèo tại địa phương. Tuy nhiên, khi mở rộng một phân xưởng mới, bộ phận quản lí của công ty đề xuất tạm bỏ qua thủ tục đánh giá tác động môi trường để kịp tiến độ giao hàng cuối năm, cho rằng công ty đã đóng góp nhiều cho hoạt động từ thiện ở địa phương. Bộ phận pháp chế phản biện rằng mọi cơ sở sản xuất phải tuân thủ nghiêm quy định pháp luật về môi trường.',
+        items: [
+          {
+            key: 'a',
+            text: 'Trách nhiệm xã hội của doanh nghiệp bao gồm trách nhiệm kinh tế, trách nhiệm pháp lí, trách nhiệm đạo đức và trách nhiệm nhân văn.',
+            answer: true,
+            explanation: 'Đúng. Đây là 4 hình thức cơ bản của trách nhiệm xã hội doanh nghiệp.'
+          },
+          {
+            key: 'b',
+            text: 'Việc đầu tư hệ thống lọc bụi và xử lí khí thải đạt chuẩn thể hiện trách nhiệm của doanh nghiệp trong việc bảo vệ môi trường sống.',
+            answer: true,
+            explanation: 'Đúng. Doanh nghiệp chủ động kiểm soát ô nhiễm, bảo vệ môi trường.'
+          },
+          {
+            key: 'c',
+            text: 'Hoạt động trao quà Tết cho hộ nghèo có thể thay thế cho nghĩa vụ thực hiện thủ tục đánh giá tác động môi trường theo quy định.',
+            answer: false,
+            explanation: 'Sai. Trách nhiệm nhân văn (từ thiện) không thể thay thế nghĩa vụ pháp lí bắt buộc.'
+          },
+          {
+            key: 'd',
+            text: 'Ý kiến phản biện của bộ phận pháp chế là đúng đắn vì công dân và doanh nghiệp khi điều hành sản xuất phải đặt việc tuân thủ pháp luật làm nền tảng.',
+            answer: true,
+            explanation: 'Đúng. Tuân thủ pháp luật là nghĩa vụ bắt buộc của mọi doanh nghiệp.'
+          }
+        ]
+      },
+      {
+        id: 8,
+        passage: 'Công ty K đầu tư 3 tỉ đồng thay hệ thống chiếu sáng và máy nén khí nhằm giảm tiêu thụ điện. Trước đầu tư, chi phí điện bình quân 4 tỉ đồng/năm; sau đầu tư còn 3 tỉ đồng/năm. K đặt mục tiêu dùng khoản tiết kiệm để duy trì đào tạo an toàn và một phần chương trình hỗ trợ cộng đồng. Sau hai năm, số liệu nội bộ cho thấy mức tiết kiệm ổn định như kế hoạch. Bộ phận truyền thông muốn tuyên bố "đầu tư này chứng minh K đã hoàn thành toàn bộ trách nhiệm xã hội". Ban giám đốc không đồng ý vì hiệu quả tài chính và môi trường chỉ là một phần trong hệ thống trách nhiệm; doanh nghiệp vẫn phải duy trì chất lượng sản phẩm, quyền lợi người lao động, tuân thủ pháp luật và quan hệ công bằng với khách hàng, đối tác. K tiếp tục theo dõi lượng điện tiêu thụ, chi phí bảo trì, số sự cố và phản hồi người lao động để kiểm tra xem khoản đầu tư có tạo hiệu quả như dự kiến hay không; số liệu này được cập nhật định kì thay vì chỉ dùng một kết quả thuận lợi để quảng bá.',
+        items: [
+          {
+            key: 'a',
+            text: 'Mức tiết kiệm chi phí điện hằng năm của K là 1 tỉ đồng.',
+            answer: true,
+            explanation: 'Đúng. Trước đầu tư 4 tỉ đồng/năm, sau đầu tư 3 tỉ đồng/năm → tiết kiệm 1 tỉ đồng/năm.'
+          },
+          {
+            key: 'b',
+            text: 'Thời gian hoàn vốn đơn giản của khoản đầu tư là khoảng 3 năm nếu mức tiết kiệm giữ ổn định.',
+            answer: true,
+            explanation: 'Đúng. 3 tỉ đồng vốn đầu tư / 1 tỉ đồng tiết kiệm mỗi năm = 3 năm.'
+          },
+          {
+            key: 'c',
+            text: 'Đạt thời gian hoàn vốn 3 năm đủ để kết luận K đã hoàn thành toàn bộ trách nhiệm xã hội.',
+            answer: false,
+            explanation: 'Sai. Hiệu quả tài chính và môi trường chỉ là một phần, doanh nghiệp vẫn phải bảo đảm pháp lí, lao động, chất lượng sản phẩm và quan hệ công bằng.'
+          },
+          {
+            key: 'd',
+            text: 'Dùng một phần khoản tiết kiệm để đào tạo an toàn và hỗ trợ cộng đồng có thể tạo đồng thời giá trị kinh tế và xã hội.',
+            answer: true,
+            explanation: 'Đúng. Kết hợp hiệu quả kinh tế với an toàn lao động và đóng góp cộng đồng.'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================
+    // 3. DATA: PHẦN 3 - TỰ LUẬN (BÀI 4. AN SINH XÃ HỘI)
+    // =========================================================
+    const ESSAY_SECTIONS = [
+      {
+        id: 'e1',
+        title: '1. An sinh xã hội và sự cần thiết của an sinh xã hội',
+        blocks: [
+          {
+            heading: 'a) Khái niệm',
+            points: [
+              'An sinh xã hội là hệ thống các chính sách, chương trình của Nhà nước và các lực lượng xã hội nhằm hạn chế, phòng ngừa và khắc phục rủi ro cho các thành viên trong cộng đồng trong trường hợp bị mất hoặc giảm thu nhập hay khi gặp phải những rủi ro xã hội khác.',
+              'Nội dung: được thực hiện thông qua các chính sách, chương trình có sự tham gia của Nhà nước và các lực lượng xã hội; hướng tới phòng ngừa rủi ro, khắc phục khó khăn và bảo đảm đời sống của người dân.'
+            ]
+          },
+          {
+            heading: 'b) Sự cần thiết',
+            points: [
+              'Rủi ro từ ốm đau, tai nạn, mất việc, tuổi già, thiên tai, hoàn cảnh khó khăn có thể làm giảm thu nhập hoặc ảnh hưởng cuộc sống.',
+              'Chính sách an sinh giúp phòng ngừa, hạn chế rủi ro, hỗ trợ khắc phục khó khăn, cải thiện đời sống và thực hiện công bằng xã hội.',
+              'Hệ thống an sinh góp phần ổn định xã hội, tạo điều kiện phát triển kinh tế và nâng cao chất lượng cuộc sống của nhân dân.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'e2',
+        title: '2. Bốn nhóm chính sách an sinh xã hội cơ bản',
+        blocks: [
+          {
+            heading: 'a) Chính sách hỗ trợ việc làm, thu nhập và giảm nghèo',
+            points: [
+              'Mục tiêu: nâng cao cơ hội có việc làm, tạo và ổn định thu nhập; hỗ trợ người nghèo từng bước cải thiện đời sống, vươn lên thoát nghèo.',
+              'Đối tượng: người lao động gặp khó khăn về việc làm và thu nhập; hộ nghèo, hộ cận nghèo và những nhóm cần hỗ trợ phát triển sinh kế.',
+              'Biện pháp chủ yếu: tư vấn, giới thiệu việc làm; đào tạo, bồi dưỡng nghề; hỗ trợ vay vốn tạo việc làm, phát triển sản xuất; triển khai chính sách giảm nghèo phù hợp thực tế.',
+              'Dấu hiệu nhận biết: trọng tâm là tạo việc làm, nâng cao năng lực tự lao động và bảo đảm nguồn thu nhập lâu dài.'
+            ]
+          },
+          {
+            heading: 'b) Chính sách về bảo hiểm',
+            points: [
+              'Mục tiêu: phòng ngừa và giảm thiểu rủi ro liên quan đến thu nhập, sức khỏe, việc làm và tuổi già; chia sẻ gánh nặng tài chính khi phát sinh sự kiện bảo hiểm.',
+              'Đối tượng: người tham gia các chế độ bảo hiểm và các chủ thể liên quan theo pháp luật.',
+              'Biện pháp chủ yếu: thực hiện bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp; tổ chức thu – đóng và giải quyết quyền lợi theo quy định.',
+              'Dấu hiệu nhận biết: quyền lợi gắn với việc tham gia chế độ, phạm vi bảo vệ và điều kiện hưởng; cơ chế cơ bản là chia sẻ rủi ro thông qua quỹ bảo hiểm.'
+            ]
+          },
+          {
+            heading: 'c) Chính sách trợ giúp xã hội',
+            points: [
+              'Mục tiêu: bảo vệ, hỗ trợ người có hoàn cảnh đặc biệt khó khăn hoặc gặp rủi ro, biến cố để hạn chế tác động tiêu cực, ổn định cuộc sống.',
+              'Đối tượng: người cao tuổi, người khuyết tật, trẻ em có hoàn cảnh đặc biệt và các đối tượng gặp khó khăn, rủi ro theo luật định.',
+              'Hình thức thường xuyên: trợ cấp và hỗ trợ chăm sóc, nuôi dưỡng định kì cho đối tượng đáp ứng điều kiện.',
+              'Hình thức khẩn cấp: trợ giúp lương thực, chỗ ở, đồ dùng thiết yếu khi thiên tai, hỏa hoạn, dịch bệnh, biến cố nghiêm trọng.',
+              'Dấu hiệu nhận biết: căn cứ vào hoàn cảnh, mức độ khó khăn và tình huống cần hỗ trợ; không lấy quá trình đóng bảo hiểm làm điều kiện chung.'
+            ]
+          },
+          {
+            heading: 'd) Chính sách bảo đảm các dịch vụ xã hội cơ bản',
+            points: [
+              'Mục tiêu: tạo điều kiện để người dân tiếp cận các dịch vụ thiết yếu (nhất là người nghèo, nhóm yếu thế), cải thiện chất lượng sống và giảm bất bình đẳng cơ hội.',
+              'Phạm vi chủ yếu: y tế, giáo dục, nhà ở, nước sạch, vệ sinh và thông tin.',
+              'Biện pháp: cung cấp, phát triển hoặc hỗ trợ khả năng tiếp cận dịch vụ tối thiểu thông qua cơ sở hạ tầng, hỗ trợ chi phí hoặc chính sách ưu tiên.',
+              'Dấu hiệu nhận biết: trọng tâm là khả năng tiếp cận và thụ hưởng dịch vụ, không phải chỉ hỗ trợ tiền mặt.'
+            ]
+          },
+          {
+            heading: 'đ) Mối quan hệ giữa bốn nhóm chính sách',
+            points: [
+              'Các chính sách liên hệ và bổ sung cho nhau: tạo sinh kế giảm nguy cơ nghèo; bảo hiểm phòng ngừa hậu quả tài chính; trợ giúp xã hội hỗ trợ khi khó khăn; dịch vụ cơ bản bảo đảm điều kiện sống tối thiểu.',
+              'Một người hoặc hộ gia đình có thể đồng thời hưởng nhiều nhóm chính sách nếu thỏa điều kiện riêng của từng chính sách.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'e3',
+        title: '3. Vai trò của an sinh xã hội',
+        blocks: [
+          {
+            heading: 'a) Đối với đối tượng được hưởng chính sách',
+            points: [
+              'Được hỗ trợ giải quyết việc làm, tăng thu nhập, cải thiện điều kiện sống và giảm tác động của rủi ro.',
+              'Có thêm điều kiện tiếp cận các dịch vụ xã hội cơ bản, góp phần ổn định và nâng cao chất lượng cuộc sống.'
+            ]
+          },
+          {
+            heading: 'b) Đối với sự phát triển kinh tế – xã hội',
+            points: [
+              'Góp phần xóa đói, giảm nghèo, giảm bất bình đẳng, thu hẹp chênh lệch điều kiện sống và bảo đảm công bằng xã hội.',
+              'Thúc đẩy tăng trưởng kinh tế nhanh và ổn định, tạo động lực phát triển nguồn nhân lực, duy trì ổn định chính trị – xã hội.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'e4',
+        title: '4. Trách nhiệm của công dân đối với an sinh xã hội',
+        blocks: [
+          {
+            heading: '4 trách nhiệm cốt lõi cần nhớ',
+            points: [
+              'Chủ động tìm hiểu, thực hiện đúng nghĩa vụ tham gia bảo hiểm thuộc diện bắt buộc và tham gia các hình thức phù hợp với bản thân, gia đình.',
+              'Học tập, lao động và rèn luyện kĩ năng để nâng cao khả năng có việc làm, tự tạo thu nhập; sử dụng nguồn hỗ trợ đúng mục đích.',
+              'Kê khai trung thực khi thụ hưởng chính sách; không làm giả hồ sơ, trục lợi hoặc chiếm dụng các khoản trợ giúp.',
+              'Quan tâm, chia sẻ, hỗ trợ người có hoàn cảnh khó khăn; đồng tình với việc thực hiện an sinh và phê phán hành vi lợi dụng chính sách.'
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================
+    // 4. STATE MANAGEMENT
+    // =========================================================
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    const SUB_LETTERS = ['a', 'b', 'c', 'd'];
+
+    const state = {
+      activeTab: 'mc', // 'mc' | 'tf' | 'essay'
+      gradingMode: 'instant', // 'instant' | 'exam'
+      filter: 'all', // 'all' | 'unanswered' | 'wrong'
+      showNav: true,
+      essayBlur: false,
+
+      // Part 1 state
+      mcOrder: MC_QUESTIONS.map(q => q.id),
+      mcOptionOrders: {}, // { [qId]: [0,1,2,3] }
+      mcAnswers: {}, // { [qId]: originalOptionIndex }
+      mcSubmitted: false,
+      mcShuffled: false,
+
+      // Part 2 state
+      tfOrder: TF_QUESTIONS.map(q => q.id),
+      tfItemOrders: {}, // { [qId]: [0,1,2,3] }
+      tfAnswers: {}, // { [qId]: { [origItemIdx]: true|false } }
+      tfSubmitted: false,
+      tfShuffled: false
+    };
+
+    function initDefaultOrders() {
+      MC_QUESTIONS.forEach(q => {
+        state.mcOptionOrders[q.id] = [0, 1, 2, 3];
+      });
+      TF_QUESTIONS.forEach(q => {
+        state.tfItemOrders[q.id] = [0, 1, 2, 3];
+      });
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('gdktpl12_ck1_quiz_v1', JSON.stringify({
+          mcAnswers: state.mcAnswers,
+          mcSubmitted: state.mcSubmitted,
+          tfAnswers: state.tfAnswers,
+          tfSubmitted: state.tfSubmitted,
+          gradingMode: state.gradingMode
+        }));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('gdktpl12_ck1_quiz_v1');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.mcAnswers) state.mcAnswers = parsed.mcAnswers;
+        if (typeof parsed.mcSubmitted === 'boolean') state.mcSubmitted = parsed.mcSubmitted;
+        if (parsed.tfAnswers) state.tfAnswers = parsed.tfAnswers;
+        if (typeof parsed.tfSubmitted === 'boolean') state.tfSubmitted = parsed.tfSubmitted;
+        if (parsed.gradingMode === 'instant' || parsed.gradingMode === 'exam') {
+          state.gradingMode = parsed.gradingMode;
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    // =========================================================
+    // 5. HELPERS & SCORING
+    // =========================================================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2200);
+    }
+
+    let pendingModalAction = null;
+    function openModal(title, message, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      pendingModalAction = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingModalAction = null;
+    }
+
+    function getMcById(id) {
+      return MC_QUESTIONS.find(q => q.id === id);
+    }
+
+    function getTfById(id) {
+      return TF_QUESTIONS.find(q => q.id === id);
+    }
+
+    function isMcRevealed(qId) {
+      if (state.gradingMode === 'instant') {
+        return state.mcAnswers[qId] !== undefined;
+      }
+      return state.mcSubmitted;
+    }
+
+    function isTfItemRevealed(qId, origIdx) {
+      if (state.gradingMode === 'instant') {
+        return state.tfAnswers[qId] && state.tfAnswers[qId][origIdx] !== undefined;
+      }
+      return state.tfSubmitted;
+    }
+
+    function calcTfQuestionPoints(correctCount) {
+      // Official Vietnam THPT 2025+ True/False scoring per question (1.0 pt max)
+      if (correctCount === 1) return 0.1;
+      if (correctCount === 2) return 0.25;
+      if (correctCount === 3) return 0.5;
+      if (correctCount === 4) return 1.0;
+      return 0;
+    }
+
+    function computeStats() {
+      if (state.activeTab === 'mc') {
+        const total = MC_QUESTIONS.length;
+        let answered = 0;
+        let correct = 0;
+        let wrong = 0;
+        MC_QUESTIONS.forEach(q => {
+          const sel = state.mcAnswers[q.id];
+          if (sel !== undefined) {
+            answered++;
+            if (isMcRevealed(q.id)) {
+              if (sel === q.correctIndex) correct++;
+              else wrong++;
+            }
+          }
+        });
+        const score = total > 0 ? (correct / total) * 10 : 0;
+        return {
+          progressText: `${answered} / ${total}`,
+          pct: total > 0 ? (answered / total) * 100 : 0,
+          correctText: `${correct}`,
+          wrongText: `${wrong}`,
+          scoreLabel: 'Điểm quy đổi (thang 10)',
+          scoreText: score.toFixed(2)
+        };
+      } else {
+        const totalItems = TF_QUESTIONS.length * 4;
+        let answeredItems = 0;
+        let correctItems = 0;
+        let wrongItems = 0;
+        let totalPts = 0;
+
+        TF_QUESTIONS.forEach(q => {
+          let qCorrect = 0;
+          const ansObj = state.tfAnswers[q.id] || {};
+          q.items.forEach((item, idx) => {
+            if (ansObj[idx] !== undefined) {
+              answeredItems++;
+              if (isTfItemRevealed(q.id, idx)) {
+                if (ansObj[idx] === item.answer) {
+                  correctItems++;
+                  qCorrect++;
+                } else {
+                  wrongItems++;
+                }
+              }
+            }
+          });
+          totalPts += calcTfQuestionPoints(qCorrect);
+        });
+
+        const maxPts = TF_QUESTIONS.length;
+        return {
+          progressText: `${answeredItems} / ${totalItems} ý`,
+          pct: totalItems > 0 ? (answeredItems / totalItems) * 100 : 0,
+          correctText: `${correctItems} ý`,
+          wrongText: `${wrongItems} ý`,
+          scoreLabel: `Điểm Đúng/Sai (tối đa ${maxPts}.0)`,
+          scoreText: totalPts.toFixed(2)
+        };
+      }
+    }
+
+    // =========================================================
+    // 6. RENDERING
+    // =========================================================
+    function renderAll() {
+      renderHeaderTabs();
+      if (state.activeTab === 'essay') {
+        document.getElementById('quiz-controls-panel').classList.add('hidden');
+        document.getElementById('quiz-container').classList.add('hidden');
+        document.getElementById('bottom-submit-bar').classList.add('hidden');
+        document.getElementById('essay-container').classList.remove('hidden');
+        renderEssay();
+      } else {
+        document.getElementById('quiz-controls-panel').classList.remove('hidden');
+        document.getElementById('quiz-container').classList.remove('hidden');
+        document.getElementById('essay-container').classList.add('hidden');
+        renderControlsAndStats();
+        renderNavigator();
+        if (state.activeTab === 'mc') {
+          renderMcQuestions();
+        } else {
+          renderTfQuestions();
+        }
+      }
+    }
+
+    function renderHeaderTabs() {
+      const tabs = [
+        { id: 'tab-mc', key: 'mc' },
+        { id: 'tab-tf', key: 'tf' },
+        { id: 'tab-essay', key: 'essay' }
+      ];
+      tabs.forEach(t => {
+        const btn = document.getElementById(t.id);
+        if (state.activeTab === t.key) {
+          btn.className = 'tab-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-white text-indigo-700 shadow-sm transition';
+        } else {
+          btn.className = 'tab-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+    }
+
+    function renderControlsAndStats() {
+      const stats = computeStats();
+      document.getElementById('stat-progress').textContent = stats.progressText;
+      document.getElementById('stat-correct').textContent = stats.correctText;
+      document.getElementById('stat-wrong').textContent = stats.wrongText;
+      document.getElementById('stat-score-label').textContent = stats.scoreLabel;
+      document.getElementById('stat-score').textContent = stats.scoreText;
+      document.getElementById('progress-bar-fill').style.width = `${stats.pct}%`;
+
+      // Mode buttons
+      const btnInstant = document.getElementById('mode-instant');
+      const btnExam = document.getElementById('mode-exam');
+      if (state.gradingMode === 'instant') {
+        btnInstant.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm transition';
+        btnExam.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+      } else {
+        btnInstant.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+        btnExam.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-indigo-700 shadow-sm transition';
+      }
+
+      // Exam submit button visibility
+      const isSubmitted = state.activeTab === 'mc' ? state.mcSubmitted : state.tfSubmitted;
+      const showSubmit = state.gradingMode === 'exam' && !isSubmitted;
+      document.getElementById('btn-submit-exam').classList.toggle('hidden', !showSubmit);
+      document.getElementById('bottom-submit-bar').classList.toggle('hidden', !showSubmit);
+
+      // Filter buttons
+      const filters = [
+        { id: 'filter-all', key: 'all' },
+        { id: 'filter-unanswered', key: 'unanswered' },
+        { id: 'filter-wrong', key: 'wrong' }
+      ];
+      filters.forEach(f => {
+        const el = document.getElementById(f.id);
+        if (state.filter === f.key) {
+          el.className = 'filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg border bg-indigo-600 text-white border-indigo-600 transition';
+        } else {
+          el.className = 'filter-btn px-2.5 py-1 text-xs font-semibold rounded-lg border bg-white text-slate-600 border-slate-200 hover:bg-slate-50 transition';
+        }
+      });
+
+      // Restore order button state
+      const isShuffled = state.activeTab === 'mc' ? state.mcShuffled : state.tfShuffled;
+      const restoreBtn = document.getElementById('btn-restore-order');
+      restoreBtn.classList.toggle('opacity-50', !isShuffled);
+
+      // Nav visibility
+      document.getElementById('question-nav-wrap').classList.toggle('hidden', !state.showNav);
+    }
+
+    function renderNavigator() {
+      const grid = document.getElementById('question-nav-grid');
+      grid.innerHTML = '';
+
+      if (state.activeTab === 'mc') {
+        state.mcOrder.forEach((qId, idx) => {
+          const q = getMcById(qId);
+          const sel = state.mcAnswers[qId];
+          const revealed = isMcRevealed(qId);
+
+          let cls = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+          if (sel !== undefined) {
+            if (revealed) {
+              cls = sel === q.correctIndex
+                ? 'bg-emerald-500 text-white border-emerald-600'
+                : 'bg-rose-500 text-white border-rose-600';
+            } else {
+              cls = 'bg-indigo-500 text-white border-indigo-600';
+            }
+          }
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `nav-dot w-8 h-8 rounded-lg text-xs font-bold border ${cls}`;
+          btn.textContent = idx + 1;
+          btn.title = state.mcShuffled ? `Vị trí ${idx + 1} (Câu ${q.id} gốc)` : `Câu ${q.id}`;
+          btn.addEventListener('click', () => {
+            const target = document.getElementById(`mc-card-${qId}`);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            else showToast('Câu này đang bị ẩn bởi bộ lọc hiện tại.');
+          });
+          grid.appendChild(btn);
+        });
+      } else {
+        state.tfOrder.forEach((qId, idx) => {
+          const q = getTfById(qId);
+          const ansObj = state.tfAnswers[qId] || {};
+          const ansCount = Object.keys(ansObj).length;
+          let wrongCount = 0;
+          let correctCount = 0;
+          q.items.forEach((item, i) => {
+            if (ansObj[i] !== undefined && isTfItemRevealed(qId, i)) {
+              if (ansObj[i] === item.answer) correctCount++;
+              else wrongCount++;
+            }
+          });
+
+          let cls = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+          if (wrongCount > 0) {
+            cls = 'bg-rose-500 text-white border-rose-600';
+          } else if (correctCount === 4) {
+            cls = 'bg-emerald-500 text-white border-emerald-600';
+          } else if (ansCount > 0) {
+            cls = 'bg-indigo-500 text-white border-indigo-600';
+          }
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `nav-dot px-3 h-8 rounded-lg text-xs font-bold border ${cls}`;
+          btn.textContent = `Câu ${idx + 1}`;
+          btn.addEventListener('click', () => {
+            const target = document.getElementById(`tf-card-${qId}`);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            else showToast('Câu này đang bị ẩn bởi bộ lọc hiện tại.');
+          });
+          grid.appendChild(btn);
+        });
+      }
+    }
+
+    function renderMcQuestions() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+
+      let visibleCount = 0;
+
+      state.mcOrder.forEach((qId, displayIdx) => {
+        const q = getMcById(qId);
+        const sel = state.mcAnswers[qId];
+        const revealed = isMcRevealed(qId);
+        const isCorrect = revealed && sel === q.correctIndex;
+        const isWrong = revealed && sel !== undefined && sel !== q.correctIndex;
+
+        if (state.filter === 'unanswered' && sel !== undefined) return;
+        if (state.filter === 'wrong' && !isWrong) return;
+
+        visibleCount++;
+
+        const card = document.createElement('article');
+        card.id = `mc-card-${qId}`;
+        card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5';
+
+        // Header badge row
+        const headerRow = document.createElement('div');
+        headerRow.className = 'flex items-center justify-between gap-2 mb-2.5';
+
+        const qLabel = document.createElement('div');
+        qLabel.className = 'flex items-center gap-2 flex-wrap';
+        qLabel.innerHTML = `
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+            Câu ${displayIdx + 1}
+          </span>
+          ${state.mcShuffled ? `<span class="text-xs text-slate-400 font-medium">(Câu ${q.id} gốc)</span>` : ''}
+        `;
+
+        const statusBadge = document.createElement('span');
+        if (isCorrect) {
+          statusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+          statusBadge.textContent = 'Chính xác';
+        } else if (isWrong) {
+          statusBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
+          statusBadge.textContent = 'Chưa đúng';
+        } else if (sel !== undefined) {
+          statusBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
+          statusBadge.textContent = 'Đã chọn';
+        } else {
+          statusBadge.className = 'text-xs font-medium text-slate-400';
+          statusBadge.textContent = 'Chưa làm';
+        }
+
+        headerRow.appendChild(qLabel);
+        headerRow.appendChild(statusBadge);
+        card.appendChild(headerRow);
+
+        // Optional Reading Passage (for Q47-48, Q49-50)
+        if (q.passage) {
+          const passageBox = document.createElement('div');
+          passageBox.className = 'mb-3.5 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed';
+          passageBox.innerHTML = `
+            <div class="font-bold text-amber-900 mb-1 text-xs uppercase tracking-wide">${q.passage.title}</div>
+            <p>${q.passage.text}</p>
+          `;
+          card.appendChild(passageBox);
+        }
+
+        // Question text
+        const qText = document.createElement('p');
+        qText.className = 'text-sm sm:text-base font-semibold text-slate-900 leading-relaxed mb-3.5';
+        qText.textContent = q.question;
+        card.appendChild(qText);
+
+        // Options list
+        const optsWrap = document.createElement('div');
+        optsWrap.className = 'grid grid-cols-1 gap-2';
+
+        const optionOrder = state.mcOptionOrders[qId] || [0, 1, 2, 3];
+        optionOrder.forEach((origIdx, optDisplayIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          const isSelected = sel === origIdx;
+          const isThisCorrect = origIdx === q.correctIndex;
+
+          let btnStyle = 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300';
+          let badgeStyle = 'bg-slate-100 text-slate-700';
+
+          if (revealed) {
+            if (isThisCorrect) {
+              btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-900 ring-1 ring-emerald-500';
+              badgeStyle = 'bg-emerald-600 text-white';
+            } else if (isSelected && !isThisCorrect) {
+              btnStyle = 'bg-rose-50 border-rose-400 text-rose-900 ring-1 ring-rose-400';
+              badgeStyle = 'bg-rose-600 text-white';
+            } else {
+              btnStyle = 'bg-slate-50/60 border-slate-200 text-slate-500';
+              badgeStyle = 'bg-slate-200/70 text-slate-500';
+            }
+          } else if (isSelected) {
+            btnStyle = 'bg-indigo-50 border-indigo-500 text-indigo-900 ring-1 ring-indigo-500';
+            badgeStyle = 'bg-indigo-600 text-white';
+          }
+
+          btn.className = `option-btn w-full text-left flex items-start gap-3 p-3 rounded-xl border text-sm ${btnStyle}`;
+          btn.innerHTML = `
+            <span class="shrink-0 w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold ${badgeStyle}">
+              ${LETTERS[optDisplayIdx]}
+            </span>
+            <span class="leading-snug pt-0.5">${q.options[origIdx]}</span>
+          `;
+
+          btn.addEventListener('click', () => {
+            if (state.gradingMode === 'exam' && state.mcSubmitted) return;
+            state.mcAnswers[qId] = origIdx;
+            saveState();
+            renderAll();
+          });
+
+          optsWrap.appendChild(btn);
+        });
+
+        card.appendChild(optsWrap);
+
+        // Explanation box when revealed
+        if (revealed) {
+          const exp = document.createElement('div');
+          exp.className = `mt-3.5 p-3 rounded-xl text-xs sm:text-sm leading-relaxed border ${
+            isCorrect
+              ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
+              : 'bg-slate-50 border-slate-200 text-slate-700'
+          }`;
+          const correctDisplayIdx = optionOrder.indexOf(q.correctIndex);
+          exp.innerHTML = `
+            <span class="font-bold">Đáp án đúng: ${LETTERS[correctDisplayIdx]}.</span> ${q.explanation}
+          `;
+          card.appendChild(exp);
+        }
+
+        container.appendChild(card);
+      });
+
+      if (visibleCount === 0) {
+        renderEmptyFilterMessage(container);
+      }
+    }
+
+    function renderTfQuestions() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+
+      let visibleCount = 0;
+
+      state.tfOrder.forEach((qId, displayIdx) => {
+        const q = getTfById(qId);
+        const ansObj = state.tfAnswers[qId] || {};
+        const itemOrder = state.tfItemOrders[qId] || [0, 1, 2, 3];
+
+        // Check filter
+        const allAnswered = Object.keys(ansObj).length === 4;
+        const hasWrong = q.items.some((item, idx) =>
+          isTfItemRevealed(qId, idx) && ansObj[idx] !== undefined && ansObj[idx] !== item.answer
+        );
+
+        if (state.filter === 'unanswered' && allAnswered) return;
+        if (state.filter === 'wrong' && !hasWrong) return;
+
+        visibleCount++;
+
+        const card = document.createElement('article');
+        card.id = `tf-card-${qId}`;
+        card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5';
+
+        // Header
+        let qCorrect = 0;
+        let qRevealed = 0;
+        q.items.forEach((item, idx) => {
+          if (isTfItemRevealed(qId, idx) && ansObj[idx] !== undefined) {
+            qRevealed++;
+            if (ansObj[idx] === item.answer) qCorrect++;
+          }
+        });
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-2 mb-3';
+        header.innerHTML = `
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+              Câu ${displayIdx + 1} (Đúng / Sai)
+            </span>
+            ${state.tfShuffled ? `<span class="text-xs text-slate-400 font-medium">(Câu ${q.id} gốc)</span>` : ''}
+          </div>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${
+            qRevealed > 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-500'
+          }">
+            ${qRevealed > 0 ? `Đúng ${qCorrect}/4 ý (+${calcTfQuestionPoints(qCorrect).toFixed(2)}đ)` : `${Object.keys(ansObj).length}/4 ý`}
+          </span>
+        `;
+        card.appendChild(header);
+
+        // Passage
+        const passageBox = document.createElement('div');
+        passageBox.className = 'mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed';
+        passageBox.innerHTML = `<div class="font-bold text-slate-900 mb-1">Đọc thông tin sau:</div><p>${q.passage}</p>`;
+        card.appendChild(passageBox);
+
+        // Sub-items
+        const list = document.createElement('div');
+        list.className = 'space-y-2.5';
+
+        itemOrder.forEach((origIdx, subDisplayIdx) => {
+          const item = q.items[origIdx];
+          const sel = ansObj[origIdx];
+          const revealed = isTfItemRevealed(qId, origIdx);
+          const isRight = revealed && sel === item.answer;
+          const isWrong = revealed && sel !== undefined && sel !== item.answer;
+
+          let rowBorder = 'border-slate-200 bg-white';
+          if (isRight) rowBorder = 'border-emerald-300 bg-emerald-50/40';
+          else if (isWrong) rowBorder = 'border-rose-300 bg-rose-50/40';
+
+          const row = document.createElement('div');
+          row.className = `p-3 rounded-xl border ${rowBorder}`;
+
+          const topLine = document.createElement('div');
+          topLine.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+
+          const textEl = document.createElement('p');
+          textEl.className = 'text-sm text-slate-800 leading-snug';
+          textEl.innerHTML = `<span class="font-bold text-slate-900">${SUB_LETTERS[subDisplayIdx]})</span> ${item.text}`;
+
+          const btnGroup = document.createElement('div');
+          btnGroup.className = 'flex items-center gap-1.5 shrink-0';
+
+          [
+            { val: true, label: 'Đúng' },
+            { val: false, label: 'Sai' }
+          ].forEach(choice => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            const selected = sel === choice.val;
+            const isCorrectChoice = item.answer === choice.val;
+
+            let cls = 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+            if (revealed) {
+              if (isCorrectChoice) {
+                cls = 'bg-emerald-600 text-white border-emerald-600';
+              } else if (selected && !isCorrectChoice) {
+                cls = 'bg-rose-600 text-white border-rose-600';
+              } else {
+                cls = 'bg-slate-100 text-slate-400 border-slate-200';
+              }
+            } else if (selected) {
+              cls = 'bg-indigo-600 text-white border-indigo-600';
+            }
+
+            b.className = `px-3.5 py-1.5 text-xs font-bold rounded-lg border transition ${cls}`;
+            b.textContent = choice.label;
+            b.addEventListener('click', () => {
+              if (state.gradingMode === 'exam' && state.tfSubmitted) return;
+              if (!state.tfAnswers[qId]) state.tfAnswers[qId] = {};
+              state.tfAnswers[qId][origIdx] = choice.val;
+              saveState();
+              renderAll();
+            });
+            btnGroup.appendChild(b);
+          });
+
+          topLine.appendChild(textEl);
+          topLine.appendChild(btnGroup);
+          row.appendChild(topLine);
+
+          if (revealed) {
+            const exp = document.createElement('div');
+            exp.className = 'mt-2 pt-2 border-t border-slate-200/70 text-xs text-slate-600 leading-relaxed';
+            exp.textContent = item.explanation;
+            row.appendChild(exp);
+          }
+
+          list.appendChild(row);
+        });
+
+        card.appendChild(list);
+        container.appendChild(card);
+      });
+
+      if (visibleCount === 0) {
+        renderEmptyFilterMessage(container);
+      }
+    }
+
+    function renderEmptyFilterMessage(container) {
+      const box = document.createElement('div');
+      box.className = 'bg-white rounded-2xl border border-slate-200 p-8 text-center';
+      let msg = 'Không có câu hỏi nào khớp với bộ lọc hiện tại.';
+      if (state.filter === 'wrong') {
+        msg = state.gradingMode === 'exam' && !(state.activeTab === 'mc' ? state.mcSubmitted : state.tfSubmitted)
+          ? 'Bạn đang ở chế độ "Nộp bài mới chấm". Hãy nộp bài để xem các câu sai.'
+          : 'Tuyệt vời! Chưa có câu nào bị làm sai trong phần này.';
+      } else if (state.filter === 'unanswered') {
+        msg = 'Bạn đã hoàn thành tất cả các câu trong phần này!';
+      }
+      box.innerHTML = `<p class="text-sm font-medium text-slate-600">${msg}</p>`;
+      container.appendChild(box);
+    }
+
+    function renderEssay() {
+      const container = document.getElementById('essay-container');
+      container.innerHTML = '';
+
+      const banner = document.createElement('div');
+      banner.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+      banner.innerHTML = `
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Phần III. Tự luận – Bài 4: An sinh xã hội</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Đề thi gồm 3 ý tự luận gắn với tình huống (3,0 điểm). Bật chế độ làm mờ để tự nhẩm lại kiến thức.</p>
+        </div>
+        <button id="btn-toggle-blur" type="button" class="shrink-0 px-3.5 py-2 text-xs font-bold rounded-xl border transition ${
+          state.essayBlur
+            ? 'bg-indigo-600 text-white border-indigo-600'
+            : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+        }">
+          ${state.essayBlur ? 'Hiện lại nội dung' : 'Làm mờ để tự nhẩm'}
+        </button>
+      `;
+      container.appendChild(banner);
+
+      document.getElementById('btn-toggle-blur').addEventListener('click', () => {
+        state.essayBlur = !state.essayBlur;
+        renderEssay();
+      });
+
+      ESSAY_SECTIONS.forEach(sec => {
+        const card = document.createElement('article');
+        card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3.5';
+
+        const h3 = document.createElement('h3');
+        h3.className = 'text-sm sm:text-base font-extrabold text-indigo-800 border-b border-slate-100 pb-2';
+        h3.textContent = sec.title;
+        card.appendChild(h3);
+
+        sec.blocks.forEach(b => {
+          const wrap = document.createElement('div');
+          wrap.className = 'space-y-1.5';
+
+          const h4 = document.createElement('h4');
+          h4.className = 'text-sm font-bold text-slate-900';
+          h4.textContent = b.heading;
+          wrap.appendChild(h4);
+
+          const ul = document.createElement('ul');
+          ul.className = `list-disc pl-5 space-y-1 text-sm text-slate-700 leading-relaxed transition duration-200 ${
+            state.essayBlur ? 'blur-sm hover:blur-none select-none cursor-pointer' : ''
+          }`;
+          if (state.essayBlur) {
+            ul.title = 'Di chuột hoặc chạm để xem nội dung';
+          }
+          b.points.forEach(pt => {
+            const li = document.createElement('li');
+            li.textContent = pt;
+            ul.appendChild(li);
+          });
+          wrap.appendChild(ul);
+          card.appendChild(wrap);
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================
+    // 7. EVENT HANDLERS
+    // =========================================================
+    function bindEvents() {
+      // Tabs
+      document.getElementById('tab-mc').addEventListener('click', () => {
+        state.activeTab = 'mc';
+        renderAll();
+      });
+      document.getElementById('tab-tf').addEventListener('click', () => {
+        state.activeTab = 'tf';
+        renderAll();
+      });
+      document.getElementById('tab-essay').addEventListener('click', () => {
+        state.activeTab = 'essay';
+        renderAll();
+      });
+
+      // Grading Mode
+      document.getElementById('mode-instant').addEventListener('click', () => {
+        state.gradingMode = 'instant';
+        saveState();
+        renderAll();
+        showToast('Chế độ: Làm tới đâu chấm tới đó');
+      });
+      document.getElementById('mode-exam').addEventListener('click', () => {
+        state.gradingMode = 'exam';
+        saveState();
+        renderAll();
+        showToast('Chế độ: Nộp bài mới chấm');
+      });
+
+      // Shuffle
+      document.getElementById('btn-shuffle').addEventListener('click', () => {
+        if (state.activeTab === 'mc') {
+          state.mcOrder = shuffleArray(MC_QUESTIONS.map(q => q.id));
+          MC_QUESTIONS.forEach(q => {
+            state.mcOptionOrders[q.id] = shuffleArray([0, 1, 2, 3]);
+          });
+          state.mcShuffled = true;
+          showToast('Đã xáo trộn thứ tự 50 câu và đáp án A/B/C/D');
+        } else if (state.activeTab === 'tf') {
+          state.tfOrder = shuffleArray(TF_QUESTIONS.map(q => q.id));
+          TF_QUESTIONS.forEach(q => {
+            state.tfItemOrders[q.id] = shuffleArray([0, 1, 2, 3]);
+          });
+          state.tfShuffled = true;
+          showToast('Đã xáo trộn thứ tự 8 câu Đúng/Sai và các ý a–d');
+        }
+        renderAll();
+      });
+
+      // Restore original order
+      document.getElementById('btn-restore-order').addEventListener('click', () => {
+        if (state.activeTab === 'mc') {
+          state.mcOrder = MC_QUESTIONS.map(q => q.id);
+          MC_QUESTIONS.forEach(q => { state.mcOptionOrders[q.id] = [0, 1, 2, 3]; });
+          state.mcShuffled = false;
+          showToast('Đã khôi phục thứ tự gốc Phần 1');
+        } else if (state.activeTab === 'tf') {
+          state.tfOrder = TF_QUESTIONS.map(q => q.id);
+          TF_QUESTIONS.forEach(q => { state.tfItemOrders[q.id] = [0, 1, 2, 3]; });
+          state.tfShuffled = false;
+          showToast('Đã khôi phục thứ tự gốc Phần 2');
+        }
+        renderAll();
+      });
+
+      // Reset
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        const partName = state.activeTab === 'mc' ? 'Phần 1 (50 câu trắc nghiệm)' : 'Phần 2 (8 câu Đúng/Sai)';
+        openModal(
+          'Làm lại bài?',
+          `Toàn bộ đáp án bạn đã chọn ở ${partName} sẽ bị xóa để làm lại từ đầu.`,
+          () => {
+            if (state.activeTab === 'mc') {
+              state.mcAnswers = {};
+              state.mcSubmitted = false;
+            } else {
+              state.tfAnswers = {};
+              state.tfSubmitted = false;
+            }
+            state.filter = 'all';
+            saveState();
+            renderAll();
+            showToast(`Đã làm mới ${partName}`);
+          }
+        );
+      });
+
+      // Filters
+      document.getElementById('filter-all').addEventListener('click', () => {
+        state.filter = 'all';
+        renderAll();
+      });
+      document.getElementById('filter-unanswered').addEventListener('click', () => {
+        state.filter = 'unanswered';
+        renderAll();
+      });
+      document.getElementById('filter-wrong').addEventListener('click', () => {
+        state.filter = 'wrong';
+        renderAll();
+      });
+
+      // Toggle Navigator
+      document.getElementById('btn-toggle-nav').addEventListener('click', () => {
+        state.showNav = !state.showNav;
+        renderControlsAndStats();
+      });
+
+      // Submit Exam
+      function handleExamSubmit() {
+        if (state.activeTab === 'mc') {
+          state.mcSubmitted = true;
+        } else {
+          state.tfSubmitted = true;
+        }
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Đã chấm điểm toàn bộ phần hiện tại!');
+      }
+
+      document.getElementById('btn-submit-exam').addEventListener('click', handleExamSubmit);
+      document.getElementById('btn-submit-exam-bottom').addEventListener('click', handleExamSubmit);
+
+      // Modal buttons
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+      document.getElementById('modal-confirm').addEventListener('click', () => {
+        const fn = pendingModalAction;
+        closeModal();
+        if (fn) fn();
+      });
+      document.getElementById('confirm-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirm-modal') closeModal();
+      });
+    }
+
+    // Boot
+    initDefaultOrders();
+    loadState();
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
